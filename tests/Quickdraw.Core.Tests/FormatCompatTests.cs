@@ -8,7 +8,7 @@ public sealed class FormatCompatTests : IDisposable
 {
     static readonly string FixturesDir = Path.Combine(AppContext.BaseDirectory, "Fixtures");
 
-    static readonly Dictionary<string, (AppSettings Settings, Pin[] Pins)> Expected = new()
+    static readonly Dictionary<string, (AppSettings Settings, Pin[] Pins)> ExpectedByVersion = new()
     {
         ["1.0.0"] = (
             new AppSettings(Muted: true, Enabled: false),
@@ -21,7 +21,10 @@ public sealed class FormatCompatTests : IDisposable
 
     readonly string _dir = Path.Combine(Path.GetTempPath(), "quickdraw-tests-" + Guid.NewGuid().ToString("N"));
 
-    public static TheoryData<string> Versions() => [.. Expected.Keys];
+    static IEnumerable<string> FixtureFolders() =>
+        Directory.GetDirectories(FixturesDir).Select(d => Path.GetFileName(d)!).OrderBy(v => v, StringComparer.Ordinal);
+
+    public static TheoryData<string> FixtureVersions() => [.. FixtureFolders()];
 
     public void Dispose()
     {
@@ -30,19 +33,15 @@ public sealed class FormatCompatTests : IDisposable
     }
 
     [Fact]
-    public void EveryFixtureFolder_HasExpectedValues()
-    {
-        var folders = Directory.GetDirectories(FixturesDir).Select(Path.GetFileName).OrderBy(v => v, StringComparer.Ordinal);
-
-        Assert.Equal(Expected.Keys.OrderBy(v => v, StringComparer.Ordinal), folders);
-    }
+    public void FixtureFolders_MatchExpectedVersions() =>
+        Assert.Equal(ExpectedByVersion.Keys.OrderBy(v => v, StringComparer.Ordinal), FixtureFolders());
 
     [Theory]
-    [MemberData(nameof(Versions))]
+    [MemberData(nameof(FixtureVersions))]
     public void Settings_FromOlderVersion_LoadAndRoundTrip(string version)
     {
         var loaded = AppSettings.Load(Path.Combine(FixturesDir, version, "settings.json"));
-        Assert.Equal(Expected[version].Settings, loaded);
+        Assert.Equal(ExpectedByVersion[version].Settings, loaded);
 
         var copy = Path.Combine(_dir, "settings.json");
         loaded.Save(copy);
@@ -50,11 +49,11 @@ public sealed class FormatCompatTests : IDisposable
     }
 
     [Theory]
-    [MemberData(nameof(Versions))]
+    [MemberData(nameof(FixtureVersions))]
     public void Pins_FromOlderVersion_LoadAndRoundTrip(string version)
     {
         var loaded = PinFile.Load(Path.Combine(FixturesDir, version, "pins.json"));
-        Assert.Equal(Expected[version].Pins, loaded);
+        Assert.Equal(ExpectedByVersion[version].Pins, loaded);
 
         var copy = Path.Combine(_dir, "pins.json");
         PinFile.Save(copy, loaded);
