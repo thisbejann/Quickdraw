@@ -388,8 +388,8 @@ sealed partial class WheelView : Window
         if (_cloaked && _firstFrameRendered)
         {
             SetCloaked(new WindowInteropHelper(this).Handle, false);
-            // The mouse never moves over the Wheel, so Windows never asks for its cursor: hide the one showing now.
-            NativeMethods.SetCursor(0);
+            // Opened cloaked, the Wheel was never hit-tested, so the cursor still has the shape the App below set.
+            _mouseHook.Nudge(_hub);
             PerfLog.Write($"open-to-visible {Milliseconds(_requestedAt, Stopwatch.GetTimestamp()):F1} ms");
         }
 
