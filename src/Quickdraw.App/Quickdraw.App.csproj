@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Part of Windows 10 1903 and later, so the .exe carries no .NET. -->
+    <TargetFramework>net48</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Quickdraw</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Quickdraw.Core\Quickdraw.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Costura packs the .dlls into Quickdraw.exe. -->
+    <PackageReference Include="Costura.Fody" Version="6.0.0" PrivateAssets="all" />
+    <PackageReference Include="Fody" Version="6.9.3" PrivateAssets="all" />
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <!-- 2.4.2 is the last line that runs on .NET Framework. -->
+    <PackageReference Include="Vortice.Direct3D11" Version="2.4.2" />
+  </ItemGroup>
+
+  <!-- Costura finds the packed .dlls itself, so the .exe ships without its .config. -->
+  <Target Name="DropAppConfig" AfterTargets="Publish" Condition="'$(PublishProfile)' == 'SingleFile'">
+    <Delete Files="$(PublishDir)Quickdraw.exe.config" />
+  </Target>
+
+</Project>

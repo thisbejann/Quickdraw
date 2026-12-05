@@ -1,0 +1,63 @@
+# Quickdraw
+
+A Windows tray app that replaces Alt+Tab with a radial weapon wheel for switching between apps.
+
+## Language
+
+### Switching
+
+**Wheel**:
+The radial overlay that opens on Alt+Tab, showing one **Slot** per **App** over a grayed-out **Backdrop**.
+_Avoid_: switcher, menu, overlay
+
+**Slot**:
+One wedge of the **Wheel**. It holds a single **App**, or nothing.
+_Avoid_: segment, tile, item
+
+**App**:
+A program with at least one switchable **Window**, such as Edge or Terminal. All of an App's Windows share one **Slot**.
+_Avoid_: process, program, application
+
+**Window**:
+A top-level window that Windows' own Alt+Tab would list. An **App** has one or more of them.
+_Avoid_: view, instance
+
+**Hub**:
+The middle of the **Wheel**. The pointer rests there when the Wheel opens, and a **Flick** starts from it.
+_Avoid_: center, origin
+
+**Selection**:
+The **Slot** the **Wheel** is pointing at, and within it the **Window** that a **Switch** would bring forward.
+_Avoid_: highlight, focus, hover
+
+**Switch**:
+Bringing the **Selection**'s **Window** to the front, which closes the **Wheel**.
+_Avoid_: equip, activate, focus
+
+**Flick**:
+A short mouse movement from the **Hub** toward a **Slot**, which selects it.
+_Avoid_: swipe, aim
+
+**Page**:
+One set of eight **Slots** shown on the **Wheel** at a time: an **Apps Page** lists running **Apps**, most recently used first, and the **Pinned Page** lists **Pins**.
+_Avoid_: tab, view, ring
+
+**Pin**:
+An **App** the user placed on the **Pinned Page**, where it keeps a fixed **Slot**. Choosing a Pin whose App isn't running launches it.
+_Avoid_: favorite, bookmark, shortcut
+
+**Quick tap**:
+An Alt+Tab released before the **Wheel** appears. It makes a **Switch** to the previous **App** without showing the Wheel.
+_Avoid_: fast switch, toggle
+
+**Show delay**:
+How long Alt+Tab must be held before the **Wheel** appears, about 150 ms. Releasing sooner is a **Quick tap**.
+_Avoid_: hold time, threshold
+
+**Theme**:
+A complete visual style for the **Wheel**, with its own shapes, colours, type and sounds, such as Disc (the default) or Heist HUD. Changing Theme changes how the Wheel looks and sounds, never how it behaves.
+_Avoid_: skin, style, look
+
+**Backdrop**:
+The grayed, blurred and dimmed picture of the screen behind the open **Wheel**.
+_Avoid_: background, blur

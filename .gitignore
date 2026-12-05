@@ -1,0 +1,6 @@
+artifacts/
+.claude/worktrees/
+bin/
+obj/
+.vs/
+*.user
