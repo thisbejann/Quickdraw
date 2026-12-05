@@ -34,6 +34,7 @@ Quickdraw replaces Alt+Tab on Windows with a radial "weapon wheel" window switch
 | No PRs for artifacts or preference changes | This file only (judgment call) |
 | One concern per PR | This file only (judgment call) |
 | UI PRs show real-app screenshots | This file only (judgment call) |
+| A settings or pins format change adds `Fixtures/<version>/` and never edits an old one | This file only (judgment call) |
 
 ## Agent skills
 
