@@ -56,7 +56,7 @@ body:
   - type: textarea
     id: screenshot
     attributes:
-      label: Screenshot (optional)
+      label: Screenshot
       description: >-
         Drag an image or GIF here. Issues are public, so crop it to Quickdraw
         and leave other windows, names and file paths out.
