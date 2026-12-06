@@ -14,10 +14,6 @@ public static class Compat
 
     public static double DividedBy(this TimeSpan time, TimeSpan by) => (double)time.Ticks / by.Ticks;
 
-    internal static TValue? GetValueOrDefault<TKey, TValue>(this Dictionary<TKey, TValue> values, TKey key)
-        where TKey : notnull =>
-        values.TryGetValue(key, out var value) ? value : default;
-
     internal static TValue GetValueOrDefault<TKey, TValue>(this Dictionary<TKey, TValue> values, TKey key, TValue fallback)
         where TKey : notnull =>
         values.TryGetValue(key, out var value) ? value : fallback;

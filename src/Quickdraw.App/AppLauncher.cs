@@ -33,7 +33,11 @@ static unsafe class AppLauncher
             if (!Path.IsPathRooted(appId))
                 return Activate(appId);
 
-            var start = new ProcessStartInfo(appId) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(appId) };
+            var exe = ExeToStart(appId);
+            if (exe is null)
+                return false;
+
+            var start = new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) };
             using var process = Process.Start(start);
             return true;
         }
@@ -45,6 +49,24 @@ static unsafe class AppLauncher
         catch (Exception)
         {
             return false;
+        }
+    }
+
+    /// <summary>
+    /// The executable a Pin's path starts: the newest Version Folder's copy when the App updates into new folders, or
+    /// null when none holds it.
+    /// </summary>
+    public static string? ExeToStart(string path) => AppPath.ExeToStart(path, FoldersIn, File.Exists);
+
+    static IEnumerable<string> FoldersIn(string folder)
+    {
+        try
+        {
+            return [.. Directory.EnumerateDirectories(folder).Select(Path.GetFileName)];
+        }
+        catch (Exception)
+        {
+            return [];
         }
     }
 

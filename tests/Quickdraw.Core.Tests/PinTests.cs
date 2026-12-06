@@ -443,4 +443,74 @@ public class PinTests
         Assert.Equal([new WheelEffect.Hide(), new WheelEffect.Launch(PinOf("x"))], effects);
         Assert.False(PinnedSlots(s)[0].CantLaunch);
     }
+
+    const string OldDiscord = @"C:\Users\u\AppData\Local\Discord\app-1.0.9034\Discord.exe";
+    const string NewDiscord = @"c:\users\u\appdata\local\discord\app-1.0.10000\discord.exe";
+
+    [Fact]
+    public void Handle_PinnedAppRunsFromNewerVersionFolder_PinShowsItsWindowsAndAppsSlotIsMarked()
+    {
+        var discord = Win(NewDiscord);
+        var s = OpenSession([Win("a"), discord], Pins(OldDiscord));
+
+        Assert.Equal([discord], PinnedSlots(s)[0].Windows);
+        Assert.Equal([false, true], s.State.Slots.Select(x => x.IsPinned));
+    }
+
+    [Fact]
+    public void Handle_AltUpOnPinRunningFromNewerVersionFolder_Switches()
+    {
+        var discord = Win(NewDiscord);
+        var s = OpenSession([Win("a"), discord], Pins(OldDiscord));
+        s.Handle(PinnedPage);
+
+        var effects = s.Handle(new WheelEvent.AltUp());
+
+        Assert.Equal([new WheelEffect.Hide(), new WheelEffect.PlaySound(Sound.Switch), new WheelEffect.SwitchTo(discord.Handle, false)], effects);
+    }
+
+    [Fact]
+    public void Handle_RightClickOnNewerVersionOfPinnedApp_DoesNotPinTwice()
+    {
+        var s = OpenSession([Win("a"), Win(NewDiscord)], Pins(OldDiscord));
+
+        Assert.Empty(s.Handle(RightClick));
+        Assert.Equal([OldDiscord], PinnedIds(s));
+    }
+
+    [Fact]
+    public void Handle_UnpinWhileNewerVersionRuns_UnmarksTheAppsSlot()
+    {
+        var s = OpenSession([Win(NewDiscord)], Pins(OldDiscord));
+        s.Handle(PinnedPage);
+
+        Assert.Empty(Changed(s.Handle(RightClick)));
+        Assert.False(s.State.Pages[0].Slots[0].IsPinned);
+    }
+
+    [Fact]
+    public void Handle_OtherVersionOfAnotherApp_IsNotThePin()
+    {
+        var other = @"C:\Users\u\AppData\Local\Slack\app-4.0\slack.exe";
+        var s = OpenSession([Win(other)], Pins(OldDiscord));
+        s.Handle(PinnedPage);
+
+        Assert.Empty(PinnedSlots(s)[0].Windows);
+        Assert.Equal([new WheelEffect.Hide(), new WheelEffect.Launch(PinOf(OldDiscord))], s.Handle(new WheelEvent.AltUp()));
+    }
+
+    [Fact]
+    public void Handle_NewerVersionSeenRunningAfterFailure_ForgetsTheFailure()
+    {
+        List<WindowInfo> windows = [Win("a")];
+        var s = OpenSession(windows, Pins(OldDiscord));
+        s.Handle(new WheelEvent.LaunchFailed(PinOf(OldDiscord)));
+        windows.Add(Win(NewDiscord));
+        Reopen(s);
+
+        windows.RemoveAt(1);
+        Reopen(s);
+
+        Assert.False(PinnedSlots(s)[0].CantLaunch);
+    }
 }

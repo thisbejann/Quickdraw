@@ -70,7 +70,11 @@ static class AppIcons
 
     static unsafe BitmapSource? LoadFromShell(string appId)
     {
-        var name = Path.IsPathRooted(appId) ? appId : @"shell:AppsFolder\" + appId;
+        // A Pin's icon comes from the executable that choosing it would start.
+        var name = Path.IsPathRooted(appId) ? AppLauncher.ExeToStart(appId) : @"shell:AppsFolder\" + appId;
+        if (name is null)
+            return null;
+
         var iid = ImageFactoryId;
         if (NativeMethods.SHCreateItemFromParsingName(name, 0, iid, out var factory) != 0 || factory == 0)
             return null;

@@ -72,6 +72,14 @@ public sealed class PinFileTests : IDisposable
     }
 
     [Fact]
+    public void Load_TwoVersionsOfOneApp_KeepsTheFirst()
+    {
+        PinFile.Save(FilePath, [new(@"C:\D\app-1.0\D.exe", "D"), new(@"C:\D\app-1.1\D.exe", "D")]);
+
+        Assert.Equal([@"C:\D\app-1.0\D.exe"], PinFile.Load(FilePath).Select(p => p.AppId));
+    }
+
+    [Fact]
     public void Load_MoreThanEight_KeepsTheFirstEight()
     {
         var ids = Enumerable.Range(0, 10).Select(i => $"app{i}").ToList();

@@ -80,7 +80,8 @@ public sealed class WheelSession
         {
             case (Phase.Hidden, WheelEvent.Tab tab):
                 var apps = BuildAppsPages(_snapshot());
-                _failedToLaunch.ExceptWith(apps.SelectMany(p => p.Slots).Select(s => s.AppId));
+                var runningIds = apps.SelectMany(p => p.Slots).Select(s => s.AppId).ToList();
+                _failedToLaunch.RemoveWhere(id => runningIds.Any(r => AppPath.SameApp(r, id)));
                 var pages = WithPins(apps);
                 _phase = new Phase.Waiting(pages, InitialSelection(pages[0].Slots.Count, tab.Backward));
                 return [];
@@ -297,19 +298,17 @@ public sealed class WheelSession
     List<WheelPage> WithPins(IReadOnlyList<WheelPage> pages)
     {
         var apps = pages.Where(p => p.Kind == PageKind.Apps).ToList();
-        var running = apps.SelectMany(p => p.Slots)
-            .ToDictionary(s => s.AppId, s => s.Windows, StringComparer.OrdinalIgnoreCase);
-        var pinned = new HashSet<string>(_pins.Select(p => p.AppId), StringComparer.OrdinalIgnoreCase);
+        var running = apps.SelectMany(p => p.Slots).ToList();
         var pinSlots = _pins.Select(pin =>
         {
-            var windows = running.GetValueOrDefault(pin.AppId) ?? [];
+            var windows = running.FirstOrDefault(s => AppPath.SameApp(s.AppId, pin.AppId))?.Windows ?? [];
             var cantLaunch = windows.Count == 0 && _failedToLaunch.Contains(pin.AppId);
             return new AppSlot(pin.AppId, pin.Name, windows, IsPinned: true, cantLaunch);
         });
 
         return
         [
-            .. apps.Select(p => p with { Slots = [.. p.Slots.Select(s => s with { IsPinned = pinned.Contains(s.AppId) })] }),
+            .. apps.Select(p => p with { Slots = [.. p.Slots.Select(s => s with { IsPinned = _pins.Any(pin => AppPath.SameApp(pin.AppId, s.AppId)) })] }),
             new WheelPage(PageKind.Pinned, "Pinned", "No Pins yet", [.. pinSlots]),
         ];
     }
