@@ -22,6 +22,12 @@ Quickdraw replaces Alt+Tab on Windows with a radial "weapon wheel" window switch
   - Commit the images to `pr-<number>/` on the orphan `pr-screenshots` branch (never to the feature branch).
   - Embed them with `https://github.com/thisbejann/Quickdraw/blob/pr-screenshots/pr-<number>/<file>?raw=true`.
 
+## Releases
+
+- Every PR has exactly one release label: `breaking` (an upgrade loses or changes something users rely on), `enhancement` (new or changed behaviour users see, README included), `bug` (a fix), or `internal` (CI, tests, repo and agent config). `internal` PRs stay out of the notes.
+- `/release` batches the PRs merged since the last tag. Any `breaking` makes the next version major, any `enhancement` minor, only `bug` a patch, and `internal` alone no release. `tools/release-status.ps1` applies this rule.
+- A `vX.Y.Z` tag makes `release.yml` create a **draft** with notes grouped by `.github/release.yml`. "Latest" changes only when the draft is published by hand.
+
 ## Rules and what enforces them
 
 | Rule | Enforced by |
@@ -30,6 +36,7 @@ Quickdraw replaces Alt+Tab on Windows with a radial "weapon wheel" window switch
 | Shipping work never lands on `main` | `.claude/hooks/block-main-edits.mjs` (PreToolUse hook: Edit/Write to tracked files and `src/`, `tests/`, `tools/`, `.claude/`; `git commit` from the shell) |
 | One worktree per ticket, two tickets at most | `/ticket` pre-flight (`.claude/skills/ticket`) |
 | PRs are watched until checks are green | This file and `/ticket` |
+| Every PR has exactly one release label | `/ticket` step 5; `tools/release-status.ps1` stops `/release` on a PR without one |
 | Prototypes go on `prototype/<name>` branches | This file only (judgment call) |
 | No PRs for artifacts or preference changes | This file only (judgment call) |
 | One concern per PR | This file only (judgment call) |

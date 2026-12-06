@@ -24,6 +24,7 @@ jobs:
       # Publishes and checks the .exe; the upload below is that same file.
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/smoke.ps1 -Version ($env:GITHUB_REF_NAME.TrimStart('v'))
 
-      - run: gh release create $env:GITHUB_REF_NAME artifacts/Quickdraw.exe --verify-tag --generate-notes
+      # A draft, so "Latest" changes only when someone publishes it after reviewing the notes.
+      - run: gh release create $env:GITHUB_REF_NAME artifacts/Quickdraw.exe --verify-tag --generate-notes --draft --title "Quickdraw $($env:GITHUB_REF_NAME.TrimStart('v'))"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,13 @@
+# Groups the generated release notes by each PR's release label (see "Releases" in CLAUDE.md).
+changelog:
+  exclude:
+    labels: [internal]
+  categories:
+    - title: Breaking
+      labels: [breaking]
+    - title: New
+      labels: [enhancement]
+    - title: Fixes
+      labels: [bug]
+    - title: Other
+      labels: ['*']
