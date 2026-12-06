@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in Quickdraw doesn't work as it should.
+labels: [needs-triage]
+body:
+  - type: input
+    id: quickdraw-version
+    attributes:
+      label: Quickdraw version
+      description: Right-click `Quickdraw.exe` → Properties → Details → Product version.
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      description: Press Win+R, run `winver`, and copy the version and OS build.
+      placeholder: "Windows 11 24H2 (OS Build 26100.2605)"
+    validations:
+      required: true
+  - type: textarea
+    id: displays
+    attributes:
+      label: Monitors and scaling
+      description: How many monitors, and each one's resolution and scale (Settings → System → Display).
+      placeholder: |
+        2 monitors
+        Main: 2560×1440 at 125%
+        Second: 1920×1080 at 100%
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open three windows
+        2. Hold Alt and press Tab
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: >-
+        Drag an image or GIF here. Issues are public, so crop it to Quickdraw
+        and leave other windows, names and file paths out.
+    validations:
+      required: false
