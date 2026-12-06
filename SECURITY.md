@@ -2,18 +2,14 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/thisbejann/Quickdraw/releases/latest) gets security fixes. Update to it before you report a problem.
+Only the [latest release](https://github.com/thisbejann/Quickdraw/releases/latest) gets security fixes.
 
 ## What the input hooks do
 
-Quickdraw installs a system-wide low-level keyboard hook and, while the Wheel is open, a low-level mouse hook. It acts only on Alt+Tab and the Alt release that ends it, the Wheel's own keys (Esc, the arrows, Q and E), the mouse wheel and mouse movement, and passes every other key to Windows unchanged. Nothing leaves the PC: Quickdraw makes no network connections, and it never stores keystrokes.
+Quickdraw's keyboard and mouse hooks read input only to run the Wheel (Alt+Tab, plus the Wheel's own keys and the mouse while the Wheel is open); nothing leaves the PC, because Quickdraw makes no network connections, and it never stores keystrokes.
 
 ## Reporting a vulnerability
 
-Do not open a public issue. Report it privately with the **Report a vulnerability** button on the repo's [Security tab](https://github.com/thisbejann/Quickdraw/security), and include the Quickdraw version, your Windows version and the steps to reproduce it.
+Do not open a public issue. Report it privately with the **Report a vulnerability** button on the repo's [Security tab](https://github.com/thisbejann/Quickdraw/security).
 
-You can expect:
-
-- An answer within about a week.
-- Updates while the fix is in progress, and a note when it ships.
-- Credit in the release notes and the advisory, if you want it.
+You can expect an answer within about a week, and credit for the report if you want it.
