@@ -70,7 +70,7 @@ sealed partial class WheelView : Window
     int _deselected = -1;
     Sweep _sweep;
     TimeSpan _openedAt;
-    long _requestedAt;
+    OpenSteps _openSteps;
     bool _cloaked;
     bool _asleep;
     bool _firstFrameRendered;
@@ -205,7 +205,8 @@ sealed partial class WheelView : Window
         _warmingUp = true;
         try
         {
-            ShowOnCursorMonitor(Stopwatch.GetTimestamp());
+            var now = Stopwatch.GetTimestamp();
+            ShowOnCursorMonitor(now, now);
         }
         catch (Exception)
         {
@@ -304,9 +305,11 @@ sealed partial class WheelView : Window
     }
 
     /// <summary>Captures the Backdrop and shows the Wheel on the monitor under the cursor.</summary>
-    /// <param name="requestedAt">The <see cref="Stopwatch"/> timestamp of the event that asked the Wheel to show.</param>
-    public void ShowOnCursorMonitor(long requestedAt)
+    /// <param name="dueAt">The <see cref="Stopwatch"/> timestamp at which the Wheel was due to show.</param>
+    /// <param name="dispatchedAt">The <see cref="Stopwatch"/> timestamp of the event that asked the Wheel to show.</param>
+    public void ShowOnCursorMonitor(long dueAt, long dispatchedAt)
     {
+        var builtAt = Stopwatch.GetTimestamp();
         if (IsVisible && !_warmingUp)
             return;
 
@@ -324,9 +327,8 @@ sealed partial class WheelView : Window
         _backdrop.Capture(monitor, bounds);
         PlainBackdrop.Source = _backdrop.Plain;
         DimmedBackdrop.Source = _backdrop.Dimmed;
-        var captured = Stopwatch.GetTimestamp();
 
-        _requestedAt = requestedAt;
+        _openSteps = new OpenSteps(dueAt, dispatchedAt, builtAt, Stopwatch.GetTimestamp(), bounds);
         _openedAt = _clock.Elapsed;
         _firstFrameRendered = false;
         if (!_warmingUp)
@@ -345,7 +347,6 @@ sealed partial class WheelView : Window
         if (_warmingUp)
             return;
 
-        PerfLog.Write($"capture {Milliseconds(requestedAt, captured):F1} ms ({cx}x{cy})");
         _scale = NativeMethods.GetDpiForMonitor(monitor, NativeMethods.MdtEffectiveDpi, out var dpi, out _) == 0
             ? dpi / 96.0
             : 1.0;
@@ -390,9 +391,11 @@ sealed partial class WheelView : Window
             SetCloaked(new WindowInteropHelper(this).Handle, false);
             // Opened cloaked, the Wheel was never hit-tested, so the cursor still has the shape the App below set.
             _mouseHook.Nudge(_hub);
-            PerfLog.Write($"open-to-visible {Milliseconds(_requestedAt, Stopwatch.GetTimestamp()):F1} ms");
+            PerfLog.Write(_openSteps.Summary(Stopwatch.GetTimestamp()));
         }
 
+        if (!_firstFrameRendered)
+            _openSteps.FirstRenderAt = Stopwatch.GetTimestamp();
         _firstFrameRendered = true;
         if (_warmingUp || (_movedX, _movedY) == (0, 0))
             return;
@@ -597,6 +600,4 @@ sealed partial class WheelView : Window
         freezable.Freeze();
         return freezable;
     }
-
-    static double Milliseconds(long from, long to) => Compat.GetElapsedTime(from, to).TotalMilliseconds;
 }
