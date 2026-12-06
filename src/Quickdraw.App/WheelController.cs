@@ -45,7 +45,11 @@ sealed class WheelController
         if (opening)
             _tabAt = Stopwatch.GetTimestamp();
 
-        if (!TryDispatch(new WheelEvent.Tab(backward)) && opening)
+        var handled = TryDispatch(new WheelEvent.Tab(backward));
+        if (opening)
+            PerfLog.Write(FormattableString.Invariant($"snapshot {Compat.GetElapsedTime(_tabAt).TotalMilliseconds:F1} ms"));
+
+        if (!handled && opening)
             InputInjector.Tab();
         else if (opening)
         {
@@ -152,7 +156,8 @@ sealed class WheelController
             {
                 case WheelEffect.Show:
                     _view.Render(_session.State);
-                    _view.ShowOnCursorMonitor(dispatchedAt);
+                    var dueAt = _tabAt + (long)(WheelSession.ShowDelay.TotalSeconds * Stopwatch.Frequency);
+                    _view.ShowOnCursorMonitor(dueAt, dispatchedAt);
                     break;
                 case WheelEffect.Hide:
                     _view.Dismiss();
