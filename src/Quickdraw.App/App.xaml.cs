@@ -27,29 +27,71 @@ public partial class App : Application
     KeyHook? _hook;
     ActivationHook? _activations;
 
+    /// <summary>A separate mutex, so a self-test runs beside the user's own Quickdraw.</summary>
+    const string SelfTestInstanceName = @"Local\Quickdraw.SelfTest";
+
     protected override void OnStartup(StartupEventArgs e)
     {
-        _instance = SingleInstance.TryAcquire(InstanceName);
-        if (_instance is null)
-        {
+        var options = LaunchOptions.Parse(e.Args);
+        if (options.SelfTest)
+            SelfTest(options, e);
+        else if (!Start(options, e))
             Shutdown();
-            return;
+    }
+
+    /// <summary>Starts up, then exits with the result and writes what it found to self-test.log for tools/smoke.ps1.</summary>
+    void SelfTest(LaunchOptions options, StartupEventArgs e)
+    {
+        var log = new List<string>();
+        var exitCode = 1;
+        try
+        {
+            if (options.DataDir is null)
+            {
+                log.Add("--self-test needs --data-dir, so it leaves the real settings alone");
+            }
+            else if (!Start(options, e))
+            {
+                log.Add("another self-test holds the single-instance mutex");
+            }
+            else
+            {
+                log.Add(_hook is null ? "key hook: missing" : "key hook: installed");
+                exitCode = LaunchOptions.SelfTestExitCode(
+                    _hook is not null, Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true");
+            }
+        }
+        catch (Exception ex)
+        {
+            log.Add(ex.ToString());
         }
 
+        File.WriteAllLines(Path.Combine(options.DataDir ?? Path.GetTempPath(), "self-test.log"), log);
+        Shutdown(exitCode);
+    }
+
+    /// <summary>Returns false when this copy must not run. The caller shuts down, so a self-test can still set its exit code.</summary>
+    bool Start(LaunchOptions options, StartupEventArgs e)
+    {
+        _instance = SingleInstance.TryAcquire(options.SelfTest ? SelfTestInstanceName : InstanceName);
+        if (_instance is null)
+            return false;
+
         // Two hooks on Alt+Tab fight over every press, so the old app has to go first.
-        if (SingleInstance.IsHeld(FormerInstanceName))
+        // A self-test exits at once and changes nothing of the user's, so it skips the hand-over.
+        if (!options.SelfTest && SingleInstance.IsHeld(FormerInstanceName))
         {
             MessageBox.Show(
                 "GTAltTab is still running. Quit it from its tray icon, then start Quickdraw again.",
                 "Quickdraw", MessageBoxButton.OK, MessageBoxImage.Information);
-            Shutdown();
-            return;
+            return false;
         }
 
-        var dataFolder = DataFolder.Adopt(Path.Combine(LocalAppData, FormerName), DataPath);
+        var dataFolder = options.DataDir ?? DataFolder.Adopt(Path.Combine(LocalAppData, FormerName), DataPath);
         _settingsPath = Path.Combine(dataFolder, "settings.json");
         _pinsPath = Path.Combine(dataFolder, "pins.json");
-        StartupEntry.AdoptFormer(FormerName);
+        if (!options.SelfTest)
+            StartupEntry.AdoptFormer(FormerName);
 
         base.OnStartup(e);
         _settings = AppSettings.Load(_settingsPath);
@@ -81,6 +123,7 @@ public partial class App : Application
                 }),
                 new TrayToggle("Start with Windows", StartupEntry.IsOn, StartupEntry.Set),
             ]);
+        return true;
     }
 
     IReadOnlyList<WindowInfo> TakeSnapshot()
