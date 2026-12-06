@@ -56,9 +56,9 @@ Done when: the review reports no unaddressed findings.
 
 ## 5. PR
 
-Run poteto-mode's **Opening a PR** playbook with the extras in `CLAUDE.md` under "Pull requests". The body carries `Closes #<n>`. Then run its **Babysit** playbook in `drive` mode until checks are green.
+Run poteto-mode's **Opening a PR** playbook with the extras in `CLAUDE.md` under "Pull requests". The body carries `Closes #<n>`. Give the PR exactly one release label with `gh pr edit --add-label`, chosen by "Releases" in `CLAUDE.md`. Then run its **Babysit** playbook in `drive` mode until checks are green.
 
-Done when: the PR is open, linked to this thread, and every check is green.
+Done when: the PR is open with one release label, linked to this thread, and every check is green.
 
 ## 6. Report
 

@@ -60,7 +60,7 @@ To make the single `.exe` in `artifacts/`:
 dotnet publish src/Quickdraw.App -c Release -p:PublishProfile=SingleFile -p:Version=1.0.0
 ```
 
-To publish a release, push a tag with three numbers, such as `v1.0.0`. GitHub Actions builds, tests and publishes the `.exe`.
+To publish a release, push a tag with three numbers, such as `v1.0.0`. GitHub Actions builds and tests the `.exe` and attaches it to a draft release, which goes live when it is published by hand.
 
 ## License
 
