@@ -58,7 +58,8 @@ sealed partial class WheelView : Window
     readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal };
     readonly List<ScaleTransform> _iconScales = [];
     readonly DispatcherTimer _sleepTimer = new() { Interval = SleepDelay };
-    readonly FrameLog _frames = new();
+    readonly FrameLog _openFrames = new();
+    readonly FrameLog _sweepFrames = new();
     readonly MouseHook _mouseHook;
 
     /// <summary>Changed every frame so WPF and the GPU keep presenting while the Wheel is open; idle, the first frames of a sweep come a vsync late.</summary>
@@ -287,7 +288,7 @@ sealed partial class WheelView : Window
         else if (state.Selection >= 0)
         {
             _sweep = Sweep.Toward(_sweep.At(now), state.Selection, WheelSession.SlotCount, now);
-            _frames.Start("sweep", now + Sweep.Duration);
+            _sweepFrames.Start("sweep", now + Sweep.Duration);
         }
 
         _deselected = _selection;
@@ -332,7 +333,7 @@ sealed partial class WheelView : Window
         _openedAt = _clock.Elapsed;
         _firstFrameRendered = false;
         if (!_warmingUp)
-            _frames.Start("open", _openedAt + OpenDuration);
+            _openFrames.Start("open", _openedAt + OpenDuration);
         Animate(_openedAt);
         SetCloaked(hwnd, true);
 
@@ -376,8 +377,11 @@ sealed partial class WheelView : Window
     {
         var now = _clock.Elapsed;
         Animate(now);
-        if (_frames.Add(((RenderingEventArgs)e).RenderingTime, now) is { } frames)
-            PerfLog.Write(frames);
+        var renderingTime = ((RenderingEventArgs)e).RenderingTime;
+        if (_openFrames.Add(renderingTime, now) is { } openFrames)
+            PerfLog.Write(openFrames);
+        if (_sweepFrames.Add(renderingTime, now) is { } sweepFrames)
+            PerfLog.Write(sweepFrames);
 
         if (_cloaked && _firstFrameRendered && _warmingUp)
         {
@@ -445,7 +449,8 @@ sealed partial class WheelView : Window
     {
         _mouseHook.Stop();
         CompositionTarget.Rendering -= OnRendering;
-        _frames.Stop();
+        _openFrames.Stop();
+        _sweepFrames.Stop();
         _sleepTimer.Stop();
         _sleepTimer.Start();
         _selection = _deselected = -1;
