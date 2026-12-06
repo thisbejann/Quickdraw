@@ -42,7 +42,7 @@ The Pinned page holds up to 8 apps. Choosing one that isn't running starts it.
 ## Known limits
 
 - **Windows may warn you about the `.exe`**, because it isn't signed. If you see "Windows protected your PC", choose **More info**, then **Run anyway**.
-- **Smart App Control blocks Quickdraw outright**, because the `.exe` isn't signed yet, and there is no **Run anyway**. You can see whether it's on in Windows Security → App & browser control → Smart App Control settings; whether to change it is up to you.
+- **Smart App Control may block Quickdraw outright**, because the `.exe` isn't signed yet; when it does, there is no **Run anyway**. You can see whether it's on in Windows Security → App & browser control → Smart App Control settings; whether to change it is up to you.
 - **Windows' own Alt+Tab appears while an admin window has focus**, because Quickdraw doesn't run as admin.
 
 ## Build
