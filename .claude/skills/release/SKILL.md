@@ -36,7 +36,7 @@ Show the table and the proposed version. With `status`, stop here.
 
 Write two sections above the generated list, keeping the list as it is:
 
-- **Highlights**: the few changes a user notices, in plain words. Read the issue each PR closes. When an issue asks for a line in the release notes (such as #9's Smart App Control warning), that line goes here, word for word where the issue gives it.
+- **Highlights**: the few changes a user notices, in plain words. Read the issue each PR closes. When an issue asks for a line in the release notes (a known-limit warning, say), that line goes here, word for word where the issue gives it.
 - **Upgrading**: quit Quickdraw from its tray icon, replace `Quickdraw.exe` with the new one, and start it. Pins and settings in `%LOCALAPPDATA%\Quickdraw` are kept.
 
 When a PR in the batch changed `src/Quickdraw.Core/AppSettings.cs`, `Pin.cs` or `PinFile.cs`, check that `tests/Quickdraw.Core.Tests/Fixtures/<version>/` exists for the new format, and remind the user if it doesn't.

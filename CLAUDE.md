@@ -37,6 +37,7 @@ Quickdraw replaces Alt+Tab on Windows with a radial "weapon wheel" window switch
 | One worktree per ticket, two tickets at most | `/ticket` pre-flight (`.claude/skills/ticket`) |
 | PRs are watched until checks are green | This file and `/ticket` |
 | Every PR has exactly one release label | `/ticket` step 5; `tools/release-status.ps1` stops `/release` on a PR without one |
+| A tag makes a draft release; "Latest" changes only when a person publishes it | `release.yml` (`--draft`) |
 | Prototypes go on `prototype/<name>` branches | This file only (judgment call) |
 | No PRs for artifacts or preference changes | This file only (judgment call) |
 | One concern per PR | This file only (judgment call) |
