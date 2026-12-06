@@ -6,7 +6,7 @@
 # It sends real key presses, so do not type while it runs.
 param(
     [Parameter(Mandatory)] [string]$Exe,
-    [int]$Opens = 4,
+    [int]$Opens = 50,
     [int]$Steps = 6,
     [int]$StepMs = 200,
     [int]$Load = 0)
@@ -67,7 +67,8 @@ finally {
     Stop-Process $app -Force -ErrorAction SilentlyContinue
 }
 
-$lines = Get-Content $log
+$lines = @(Get-Content $log -ErrorAction SilentlyContinue)
+if (-not ($lines -match 'open-to-visible')) { throw "The Wheel never opened, so $log has no timings. Is another Quickdraw holding Alt+Tab?" }
 $lines
 $openTimes = @($lines | Select-String 'open-to-visible ([\d.]+) ms' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
 $sweepGaps = @($lines | Select-String 'sweep: .*max gap ([\d.]+) ms' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })

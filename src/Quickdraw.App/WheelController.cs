@@ -156,7 +156,8 @@ sealed class WheelController
             {
                 case WheelEffect.Show:
                     _view.Render(_session.State);
-                    _view.ShowOnCursorMonitor(_tabAt + (long)(WheelSession.ShowDelay.TotalSeconds * Stopwatch.Frequency), dispatchedAt);
+                    var dueAt = _tabAt + (long)(WheelSession.ShowDelay.TotalSeconds * Stopwatch.Frequency);
+                    _view.ShowOnCursorMonitor(dueAt, dispatchedAt);
                     break;
                 case WheelEffect.Hide:
                     _view.Dismiss();
