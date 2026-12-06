@@ -342,9 +342,6 @@ static class NativeMethods
     internal static extern bool SetCursorPos(int x, int y);
 
     [DllImport("user32.dll")]
-    internal static extern nint SetCursor(nint cursor);
-
-    [DllImport("user32.dll")]
     internal static extern nint MonitorFromPoint(NativePoint point, uint flags);
 
     [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
