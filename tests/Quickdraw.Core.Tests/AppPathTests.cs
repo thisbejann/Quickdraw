@@ -20,6 +20,7 @@ public class AppPathTests
     [InlineData("app1.2")]
     [InlineData("Discord")]
     [InlineData("")]
+    [InlineData("1.٣")]
     public void IsVersionFolder_AnythingElse_False(string name) => Assert.False(AppPath.IsVersionFolder(name));
 
     [Theory]
@@ -57,43 +58,51 @@ public class AppPathTests
     public void CompareVersions_LeadingZeros_Equal() => Assert.Equal(0, AppPath.CompareVersions("1.02", "app-1.2"));
 
     /// <summary>A fake disk: the files that exist, and the folders that hold them.</summary>
-    static string? LaunchPath(string appId, params string[] files)
+    static string? ExeToStart(string appId, params string[] files)
     {
         IEnumerable<string> FoldersIn(string dir) =>
-            files.Where(f => f.StartsWith(dir + @"\", StringComparison.OrdinalIgnoreCase))
-                .Select(f => f.Substring(dir.Length + 1).Split('\\'))
+            files.Where(f => f.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+                .Select(f => f.Substring(dir.Length).Split('\\'))
                 .Where(rest => rest.Length > 1)
                 .Select(rest => rest[0])
                 .Distinct();
 
-        return AppPath.LaunchPath(appId, FoldersIn, f => files.Contains(f, StringComparer.OrdinalIgnoreCase));
+        return AppPath.ExeToStart(appId, FoldersIn, f => files.Contains(f, StringComparer.OrdinalIgnoreCase));
     }
 
     [Fact]
-    public void LaunchPath_NewerFolderNextToOld_PicksNewer() =>
+    public void ExeToStart_NewerFolderNextToOld_PicksNewer() =>
         Assert.Equal(
             @"C:\D\app-1.0.10\Discord.exe",
-            LaunchPath(@"C:\D\app-1.0.9\Discord.exe", @"C:\D\app-1.0.9\Discord.exe", @"C:\D\app-1.0.10\Discord.exe"));
+            ExeToStart(@"C:\D\app-1.0.9\Discord.exe", @"C:\D\app-1.0.9\Discord.exe", @"C:\D\app-1.0.10\Discord.exe"));
 
     [Fact]
-    public void LaunchPath_OldFolderDeleted_PicksNewer() =>
-        Assert.Equal(@"C:\D\app-1.1\bin\x.exe", LaunchPath(@"C:\D\app-1.0\bin\x.exe", @"C:\D\app-1.1\bin\x.exe"));
+    public void ExeToStart_OldFolderDeleted_PicksNewer() =>
+        Assert.Equal(@"C:\D\app-1.1\bin\x.exe", ExeToStart(@"C:\D\app-1.0\bin\x.exe", @"C:\D\app-1.1\bin\x.exe"));
 
     [Fact]
-    public void LaunchPath_NewestFolderWithoutTheExe_PicksNewestThatHasIt() =>
+    public void ExeToStart_NewestFolderWithoutTheExe_PicksNewestThatHasIt() =>
         Assert.Equal(
             @"C:\D\1.1\x.exe",
-            LaunchPath(@"C:\D\1.0\x.exe", @"C:\D\1.0\x.exe", @"C:\D\1.1\x.exe", @"C:\D\1.2\other.exe", @"C:\D\packages\x.exe"));
+            ExeToStart(@"C:\D\1.0\x.exe", @"C:\D\1.0\x.exe", @"C:\D\1.1\x.exe", @"C:\D\1.2\other.exe", @"C:\D\packages\x.exe"));
 
     [Fact]
-    public void LaunchPath_NoVersionFolderHoldsTheExe_Null() =>
-        Assert.Null(LaunchPath(@"C:\D\app-1.0\x.exe", @"C:\D\Update.exe", @"C:\D\packages\x.exe"));
+    public void ExeToStart_NoVersionFolderHoldsTheExe_Null() =>
+        Assert.Null(ExeToStart(@"C:\D\app-1.0\x.exe", @"C:\D\Update.exe", @"C:\D\packages\x.exe"));
 
     [Fact]
-    public void LaunchPath_NoVersionFolderInPath_Unchanged() =>
-        Assert.Equal(@"C:\Apps\x.exe", LaunchPath(@"C:\Apps\x.exe"));
+    public void ExeToStart_VersionFolderAtDriveRoot_ListsTheRoot() =>
+        Assert.Equal(@"C:\1.1\x.exe", ExeToStart(@"C:\1.0\x.exe", @"C:\1.1\x.exe"));
 
     [Fact]
-    public void LaunchPath_StoreApp_Unchanged() =>
-        Assert.Equal("Microsoft.Calc!App", LaunchPath("Microsoft.Calc!App"));
+    public void ExeToStart_UncShare_PicksNewer() =>
+        Assert.Equal(@"\\srv\share\app-1.1\x.exe", ExeToStart(@"\\srv\share\app-1.0\x.exe", @"\\srv\share\app-1.1\x.exe"));
+
+    [Fact]
+    public void ExeToStart_NoVersionFolderInPath_Unchanged() =>
+        Assert.Equal(@"C:\Apps\x.exe", ExeToStart(@"C:\Apps\x.exe"));
+
+    [Fact]
+    public void ExeToStart_StoreApp_Unchanged() =>
+        Assert.Equal("Microsoft.Calc!App", ExeToStart("Microsoft.Calc!App"));
 }

@@ -33,7 +33,7 @@ static unsafe class AppLauncher
             if (!Path.IsPathRooted(appId))
                 return Activate(appId);
 
-            var exe = ExeFor(appId);
+            var exe = ExeToStart(appId);
             if (exe is null)
                 return false;
 
@@ -56,7 +56,7 @@ static unsafe class AppLauncher
     /// The executable a Pin's path starts: the newest Version Folder's copy when the App updates into new folders, or
     /// null when none holds it.
     /// </summary>
-    public static string? ExeFor(string path) => AppPath.LaunchPath(path, FoldersIn, File.Exists);
+    public static string? ExeToStart(string path) => AppPath.ExeToStart(path, FoldersIn, File.Exists);
 
     static IEnumerable<string> FoldersIn(string folder)
     {

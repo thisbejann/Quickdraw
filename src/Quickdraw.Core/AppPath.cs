@@ -8,7 +8,7 @@ namespace Quickdraw.Core;
 /// </summary>
 public static class AppPath
 {
-    static readonly Regex VersionFolder = new(@"^(app-)?\d+(\.\d+)+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex VersionFolder = new(@"^(app-)?[0-9]+(\.[0-9]+)+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     static readonly char[] Separators = ['\\', '/'];
 
@@ -56,9 +56,10 @@ public static class AppPath
     /// <summary>
     /// The executable to start for a Pin: for a path in a Version Folder, the same executable in the highest Version
     /// Folder that holds it, or null when none does. Any other App ID is returned as it is. <paramref name="foldersIn"/>
-    /// names the folders directly inside a folder, and <paramref name="exists"/> says whether a file exists.
+    /// names the folders directly inside a folder given with a trailing backslash, and <paramref name="exists"/> says
+    /// whether a file exists.
     /// </summary>
-    public static string? LaunchPath(string appId, Func<string, IEnumerable<string>> foldersIn, Func<string, bool> exists)
+    public static string? ExeToStart(string appId, Func<string, IEnumerable<string>> foldersIn, Func<string, bool> exists)
     {
         var segments = appId.Split(Separators);
         // The folder nearest the executable, and never the drive or the executable itself.
@@ -70,7 +71,8 @@ public static class AppPath
 
         var parent = string.Join(@"\", segments.Take(version));
         var below = string.Join(@"\", segments.Skip(version + 1));
-        return foldersIn(parent)
+        // The trailing backslash matters for a bare drive: "C:" names that drive's current folder, not its root.
+        return foldersIn(parent + @"\")
             .Where(IsVersionFolder)
             .OrderByDescending(f => f, Comparer<string>.Create(CompareVersions))
             .Select(f => $@"{parent}\{f}\{below}")
