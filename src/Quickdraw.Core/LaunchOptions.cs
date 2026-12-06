@@ -19,9 +19,6 @@ public sealed record LaunchOptions(bool SelfTest, string? DataDir)
                 case "--data-dir" when i + 1 < args.Count:
                     dataDir = args[++i];
                     break;
-                case "--data-dir":
-                    // Falling back to the real folder would let a test run touch the user's settings.
-                    throw new ArgumentException("--data-dir needs a folder.", nameof(args));
             }
         }
 

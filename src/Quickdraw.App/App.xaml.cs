@@ -32,21 +32,25 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        if (!e.Args.Contains("--self-test"))
-        {
-            if (!Start(LaunchOptions.Parse(e.Args), e))
-                Shutdown();
-            return;
-        }
+        var options = LaunchOptions.Parse(e.Args);
+        if (options.SelfTest)
+            SelfTest(options, e);
+        else if (!Start(options, e))
+            Shutdown();
+    }
 
+    /// <summary>Starts up, then exits with the result and writes what it found to self-test.log for tools/smoke.ps1.</summary>
+    void SelfTest(LaunchOptions options, StartupEventArgs e)
+    {
         var log = new List<string>();
         var exitCode = 1;
-        string? dataDir = null;
         try
         {
-            var options = LaunchOptions.Parse(e.Args);
-            dataDir = options.DataDir;
-            if (!Start(options, e))
+            if (options.DataDir is null)
+            {
+                log.Add("--self-test needs --data-dir, so it leaves the real settings alone");
+            }
+            else if (!Start(options, e))
             {
                 log.Add("another self-test holds the single-instance mutex");
             }
@@ -62,7 +66,7 @@ public partial class App : Application
             log.Add(ex.ToString());
         }
 
-        File.WriteAllLines(Path.Combine(dataDir ?? Path.GetTempPath(), "self-test.log"), log);
+        File.WriteAllLines(Path.Combine(options.DataDir ?? Path.GetTempPath(), "self-test.log"), log);
         Shutdown(exitCode);
     }
 

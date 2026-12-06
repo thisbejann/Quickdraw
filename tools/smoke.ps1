@@ -4,10 +4,10 @@
 param(
     [Parameter(Mandatory)] [string]$Version,
     [switch]$NoPublish,
-    [int]$MaxBytes = 2MB,
-    [int]$TimeoutSeconds = 60)
+    [int]$MaxBytes = 2MB)
 
 $ErrorActionPreference = 'Stop'
+$TimeoutSeconds = 60
 $root = Split-Path $PSScriptRoot -Parent
 $artifacts = Join-Path $root 'artifacts'
 $exe = Join-Path $artifacts 'Quickdraw.exe'

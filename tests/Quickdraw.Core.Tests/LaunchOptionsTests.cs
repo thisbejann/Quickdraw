@@ -17,8 +17,8 @@ public sealed class LaunchOptionsTests
         Assert.Equal(new LaunchOptions(true, null), LaunchOptions.Parse(["--verbose", "--self-test"]));
 
     [Fact]
-    public void Parse_DataDirWithoutFolder_Throws() =>
-        Assert.Throws<ArgumentException>(() => LaunchOptions.Parse(["--self-test", "--data-dir"]));
+    public void Parse_DataDirWithoutFolder_LeavesItUnset() =>
+        Assert.Equal(new LaunchOptions(true, null), LaunchOptions.Parse(["--self-test", "--data-dir"]));
 
     [Theory]
     [InlineData(true, false, 0)]
