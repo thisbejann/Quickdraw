@@ -34,6 +34,8 @@ Quickdraw replaces Alt+Tab on Windows with a radial "weapon wheel" window switch
 | No PRs for artifacts or preference changes | This file only (judgment call) |
 | One concern per PR | This file only (judgment call) |
 | UI PRs show real-app screenshots | This file only (judgment call) |
+| The published `.exe` is smoke-tested on every PR | `ci.yml` `smoke` job (`tools/smoke.ps1`) |
+| Behaviour that can regress lives in Core with a test | This file only (judgment call) |
 
 ## Agent skills
 

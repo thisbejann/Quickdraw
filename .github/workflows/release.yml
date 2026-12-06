@@ -21,7 +21,8 @@ jobs:
 
       - run: dotnet test Quickdraw.sln -c Release --no-build
 
-      - run: dotnet publish src/Quickdraw.App -c Release -p:PublishProfile=SingleFile "-p:Version=$($env:GITHUB_REF_NAME.TrimStart('v'))"
+      # Publishes and checks the .exe; the upload below is that same file.
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/smoke.ps1 -Version ($env:GITHUB_REF_NAME.TrimStart('v'))
 
       - run: gh release create $env:GITHUB_REF_NAME artifacts/Quickdraw.exe --verify-tag --generate-notes
         env:
