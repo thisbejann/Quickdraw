@@ -46,6 +46,10 @@ _Avoid_: tab, view, ring
 An **App** the user placed on the **Pinned Page**, where it keeps a fixed **Slot**. Choosing a Pin whose App isn't running launches it.
 _Avoid_: favorite, bookmark, shortcut
 
+**Version Folder**:
+A folder named `app-` plus a version, or just a version, with at least two dotted number parts (`app-1.0.9034`, `1.2.3`). Apps such as Discord install each update in a new one, so a **Pin** matches its **App** in any Version Folder and launches the highest one that holds its `.exe`.
+_Avoid_: install folder, build folder
+
 **Quick tap**:
 An Alt+Tab released before the **Wheel** appears. It makes a **Switch** to the previous **App** without showing the Wheel.
 _Avoid_: fast switch, toggle
