@@ -35,7 +35,7 @@ Bringing the **Selection**'s **Window** to the front, which closes the **Wheel**
 _Avoid_: equip, activate, focus
 
 **Flick**:
-A short mouse movement from the **Hub** toward a **Slot**, which selects it.
+A mouse movement from the **Hub** toward a **Slot**, which selects it. Only its direction counts, so a short Flick and a long one pick the same Slot.
 _Avoid_: swipe, aim
 
 **Page**:

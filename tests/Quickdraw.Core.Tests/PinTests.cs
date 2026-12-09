@@ -41,13 +41,9 @@ public class PinTests
             s.Handle(Open);
     }
 
-    static void AimAt(WheelSession s, int slot)
-    {
-        var angle = (slot * 45 - 90) * Math.PI / 180;
-        s.Handle(new WheelEvent.PointerMoved(new PointerOffset(30 * Math.Cos(angle), 30 * Math.Sin(angle))));
-    }
+    static void AimAt(WheelSession s, int slot) => s.Handle(Pointer.Toward(slot * 45));
 
-    static void AimAtHub(WheelSession s) => s.Handle(new WheelEvent.PointerMoved(new PointerOffset(0, 0)));
+    static void AimAtHub(WheelSession s) => s.Handle(Pointer.At(0, 0));
 
     static IReadOnlyList<Pin> Changed(IReadOnlyList<WheelEffect> effects) =>
         Assert.IsType<WheelEffect.PinsChanged>(Assert.Single(effects)).Pins;

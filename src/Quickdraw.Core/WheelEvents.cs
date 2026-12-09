@@ -6,6 +6,14 @@ public readonly record struct PointerOffset(double X, double Y)
     public double Length => Math.Sqrt(X * X + Y * Y);
 }
 
+/// <summary>How far the pointer can go from the Hub: the distances, in device-independent pixels, to the edges of the monitor the Wheel is on.</summary>
+public readonly record struct PointerReach(double Left, double Top, double Right, double Bottom)
+{
+    /// <summary>The offset held inside the reach, each axis on its own.</summary>
+    public PointerOffset Clamp(PointerOffset offset) =>
+        new(Math.Max(-Left, Math.Min(Right, offset.X)), Math.Max(-Top, Math.Min(Bottom, offset.Y)));
+}
+
 /// <summary>Input that drives the Wheel.</summary>
 public abstract record WheelEvent
 {
@@ -22,7 +30,8 @@ public abstract record WheelEvent
 
     public sealed record AltUp : WheelEvent;
 
-    public sealed record PointerMoved(PointerOffset Offset) : WheelEvent;
+    /// <summary>The pointer moved to Offset. Reach is where it stops, at the edges of the Wheel's monitor.</summary>
+    public sealed record PointerMoved(PointerOffset Offset, PointerReach Reach) : WheelEvent;
 
     public sealed record Click : WheelEvent;
 
