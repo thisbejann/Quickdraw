@@ -153,6 +153,7 @@ sealed partial class WheelView : Window
         };
         Wheel.Children.Add(_wedge);
         Wheel.Children.Add(_slotLayer);
+        Wheel.Children.Add(_stripLayer);
 
         Wheel.Children.Add(new Ellipse
         {
@@ -280,6 +281,7 @@ sealed partial class WheelView : Window
         }
 
         ShowHubText(state);
+        RenderStrip(state);
         if (state.Selection == _selection)
             return;
 
@@ -462,6 +464,8 @@ sealed partial class WheelView : Window
         _sleepTimer.Stop();
         _sleepTimer.Start();
         _selection = _deselected = -1;
+        _renderedStrip = null;
+        _stripLayer.Children.Clear();
         _wedge.Visibility = Visibility.Collapsed;
     }
 
