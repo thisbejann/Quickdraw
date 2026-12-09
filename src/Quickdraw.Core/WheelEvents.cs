@@ -78,4 +78,10 @@ public abstract record WheelEffect
 
     /// <summary>Play this sound without waiting for it.</summary>
     public sealed record PlaySound(Sound Sound) : WheelEffect;
+
+    /// <summary>Close the focused Shell overlay, which the Wheel can't draw above.</summary>
+    public sealed record CloseShellOverlay : WheelEffect;
+
+    /// <summary>Give this Alt+Tab to Windows, and every Tab until Alt is released.</summary>
+    public sealed record FallBackToWindows : WheelEffect;
 }

@@ -58,6 +58,10 @@ _Avoid_: fast switch, toggle
 How long Alt+Tab must be held before the **Wheel** appears, about 150 ms. Releasing sooner is a **Quick tap**.
 _Avoid_: hold time, threshold
 
+**Shell overlay**:
+A Windows panel that sits above every app window, so the **Wheel** can't draw over it: Start, Search, Notification Center or Quick Settings. Alt+Tab closes it before the Wheel opens.
+_Avoid_: flyout, popup, Start menu (when any of them is meant)
+
 **Theme**:
 A complete visual style for the **Wheel**, with its own shapes, colours, type and sounds, such as Disc (the default) or Heist HUD. Changing Theme changes how the Wheel looks and sounds, never how it behaves.
 _Avoid_: skin, style, look

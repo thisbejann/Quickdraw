@@ -105,6 +105,7 @@ public partial class App : Application
         {
             _hook.Enabled = _settings.Enabled;
             _wheel.Closed += _hook.OnWheelClosed;
+            _wheel.FellBackToWindows += _hook.OnFellBackToWindows;
         }
 
         _tray = new TrayIcon(

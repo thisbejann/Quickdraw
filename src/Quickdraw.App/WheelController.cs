@@ -24,6 +24,9 @@ sealed class WheelController
 
     public event Action<IReadOnlyList<Pin>>? PinsChanged;
 
+    /// <summary>This Alt+Tab went to Windows, so the Tabs until Alt is released must go there too.</summary>
+    public event Action? FellBackToWindows;
+
     public WheelController(SoundBoard sounds, Func<IReadOnlyList<WindowInfo>> snapshot, IReadOnlyList<Pin> pins)
     {
         _sounds = sounds;
@@ -103,7 +106,7 @@ sealed class WheelController
 
         try
         {
-            var rehearsal = NewSession();
+            var rehearsal = NewSession(() => null);
             rehearsal.Handle(new WheelEvent.Tab(false));
             rehearsal.Handle(new WheelEvent.Tick(WheelSession.ShowDelay));
             _view.Render(rehearsal.State);
@@ -117,7 +120,8 @@ sealed class WheelController
 
     bool IsUp => _session.State.IsShown || _session.IsWaitingToShow;
 
-    WheelSession NewSession() => new(_snapshot, w => NativeMethods.IsWindow(w.Value), _pins);
+    WheelSession NewSession(Func<string?>? foregroundProcess = null) =>
+        new(_snapshot, w => NativeMethods.IsWindow(w.Value), _pins, foregroundProcess ?? WindowSnapshot.ForegroundProcessPath);
 
     void Launch(Pin pin) =>
         AppLauncher.Launch(
@@ -177,6 +181,13 @@ sealed class WheelController
                     break;
                 case WheelEffect.PlaySound p:
                     _sounds.Play(p.Sound);
+                    break;
+                case WheelEffect.CloseShellOverlay:
+                    InputInjector.CloseShellOverlay();
+                    break;
+                case WheelEffect.FallBackToWindows:
+                    FellBackToWindows?.Invoke();
+                    InputInjector.Tab();
                     break;
             }
         }

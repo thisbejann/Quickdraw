@@ -14,6 +14,21 @@ static class InputInjector
 
     public static void Tab() => Send(Down(NativeMethods.VkTab), Up(NativeMethods.VkTab));
 
+    /// <summary>Sends Esc to the focused Shell overlay. Alt is lifted around it, since Alt+Esc leaves the overlay open.</summary>
+    public static void CloseShellOverlay()
+    {
+        var alt = (NativeMethods.GetAsyncKeyState(NativeMethods.VkRMenu) & 0x8000) != 0
+            ? NativeMethods.VkRMenu
+            : NativeMethods.VkLMenu;
+        Send(
+            Down(NativeMethods.VkUnassigned),
+            Up(NativeMethods.VkUnassigned),
+            Up(alt),
+            Down(NativeMethods.VkEscape),
+            Up(NativeMethods.VkEscape),
+            Down(alt));
+    }
+
     static NativeInput Down(int vk) => Key(vk, 0);
 
     static NativeInput Up(int vk) => Key(vk, NativeMethods.KeyEventFKeyUp);
