@@ -24,6 +24,8 @@ public class ShellOverlayTests
     [InlineData(Start)]
     [InlineData(@"C:\Windows\SystemApps\ShellExperienceHost_cw5n1h2txyewy\ShellExperienceHost.exe")]
     [InlineData(@"C:\Windows\SystemApps\MicrosoftWindows.Client.Core_cw5n1h2txyewy\ShellHost.exe")]
+    [InlineData(@"C:\Windows\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe")]
+    [InlineData(@"C:\Windows\SystemApps\Microsoft.Windows.Cortana_cw5n1h2txyewy\SearchUI.exe")]
     [InlineData("searchhost")]
     [InlineData("SEARCHHOST.EXE")]
     public void Handle_TabOverShellOverlay_ClosesIt(string process)

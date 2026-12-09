@@ -45,8 +45,12 @@ public sealed class WheelSession
         }
     }
 
-    /// <summary>The processes of the Shell overlays: Start, Search, Notification Center and Quick Settings.</summary>
-    static readonly string[] ShellOverlays = ["StartMenuExperienceHost", "SearchHost", "ShellExperienceHost", "ShellHost"];
+    /// <summary>
+    /// The processes of the Shell overlays: Start, Search, Notification Center and Quick Settings.
+    /// Windows 10 hosts Search in SearchApp (2004 and later) or SearchUI (1903 and 1909).
+    /// </summary>
+    static readonly string[] ShellOverlays =
+        ["StartMenuExperienceHost", "SearchHost", "SearchApp", "SearchUI", "ShellExperienceHost", "ShellHost"];
 
     readonly Func<IReadOnlyList<WindowInfo>> _snapshot;
     readonly Func<WindowHandle, bool> _stillOpen;
