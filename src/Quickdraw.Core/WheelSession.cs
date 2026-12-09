@@ -8,11 +8,8 @@ public sealed class WheelSession
     /// <summary>The Pinned Page is a single Page.</summary>
     public const int MaxPins = SlotCount;
 
-    /// <summary>A pointer closer to the Hub than this is over no Slot.</summary>
-    public const double DeadZone = 16;
-
-    /// <summary>The pointer is held within this distance of the Hub, so a Flick in a new direction responds at once.</summary>
-    public const double MaxRadius = 40;
+    /// <summary>A pointer closer to the Hub than this is over no Slot, so a bump of the mouse as the Wheel opens keeps the Selection.</summary>
+    public const double DeadZone = 30;
 
     /// <summary>Alt+Tab held this long shows the Wheel. Released sooner, it is a Quick tap.</summary>
     public static readonly TimeSpan ShowDelay = TimeSpan.FromMilliseconds(150);
@@ -136,12 +133,13 @@ public sealed class WheelSession
                 return LaunchFailed(failed.Pin);
 
             case (Phase.Open open, WheelEvent.PointerMoved moved):
-                var under = SlotAt(moved.Offset);
+                var pointer = moved.Reach.Clamp(moved.Offset);
+                var under = SlotAt(pointer);
                 var selection = under != open.SlotUnderPointer && under >= 0 && under < open.Slots.Count ? under : open.Selection;
                 _phase = open.Select(selection) with { SlotUnderPointer = under };
 
-                var pullBack = PullBack(moved.Offset);
-                return selection == open.Selection ? pullBack : [new WheelEffect.PlaySound(Sound.Tick), .. pullBack];
+                WheelEffect[] heldAtEdge = pointer == moved.Offset ? [] : [new WheelEffect.MovePointer(pointer)];
+                return selection == open.Selection ? heldAtEdge : [new WheelEffect.PlaySound(Sound.Tick), .. heldAtEdge];
 
             default:
                 return [];
@@ -259,15 +257,6 @@ public sealed class WheelSession
         var wedge = 360.0 / SlotCount;
         var index = (int)Math.Floor((fromTop + wedge / 2) / wedge);
         return (index % SlotCount + SlotCount) % SlotCount;
-    }
-
-    static IReadOnlyList<WheelEffect> PullBack(PointerOffset offset)
-    {
-        if (offset.Length <= MaxRadius)
-            return [];
-
-        var scale = MaxRadius / offset.Length;
-        return [new WheelEffect.MovePointer(new PointerOffset(offset.X * scale, offset.Y * scale))];
     }
 
     static int InitialSelection(int count, bool backward) =>
