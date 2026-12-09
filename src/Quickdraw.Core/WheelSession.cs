@@ -48,20 +48,24 @@ public sealed class WheelSession
     readonly Func<IReadOnlyList<WindowInfo>> _snapshot;
     readonly Func<WindowHandle, bool> _stillOpen;
     readonly HashSet<string> _failedToLaunch = new(StringComparer.OrdinalIgnoreCase);
+    readonly Func<string?> _foregroundProcess;
     IReadOnlyList<Pin> _pins;
     Phase _phase = new Phase.Hidden();
 
     /// <param name="snapshot">The desktop's windows, most recently used first.</param>
     /// <param name="stillOpen">Whether a Window from an earlier snapshot still exists, checked at Switch time.</param>
     /// <param name="pins">The saved Pins in Slot order, at most <see cref="MaxPins"/> with one per App.</param>
+    /// <param name="foregroundProcess">The path or name of the process that owns the foreground window, or null.</param>
     public WheelSession(
         Func<IReadOnlyList<WindowInfo>> snapshot,
         Func<WindowHandle, bool> stillOpen,
-        IReadOnlyList<Pin>? pins = null)
+        IReadOnlyList<Pin>? pins = null,
+        Func<string?>? foregroundProcess = null)
     {
         _snapshot = snapshot;
         _stillOpen = stillOpen;
         _pins = pins ?? [];
+        _foregroundProcess = foregroundProcess ?? (() => null);
     }
 
     public WheelState State => _phase switch
@@ -84,11 +88,16 @@ public sealed class WheelSession
                 _failedToLaunch.RemoveWhere(id => runningIds.Any(r => AppPath.SameApp(r, id)));
                 var pages = WithPins(apps);
                 _phase = new Phase.Waiting(pages, InitialSelection(pages[0].Slots.Count, tab.Backward));
-                return [];
+                return ShellOverlayFocused() ? [new WheelEffect.CloseShellOverlay()] : [];
 
             case (Phase.Waiting waiting, WheelEvent.Tab tab):
                 _phase = waiting with { Selection = Step(waiting.Selection, waiting.Slots.Count, tab.Backward) };
                 return [];
+
+            // The Wheel can't draw above a Shell overlay, so Windows' own Alt+Tab takes over.
+            case (Phase.Waiting, WheelEvent.Tick tick) when tick.Held >= ShowDelay && ShellOverlayFocused():
+                _phase = new Phase.Hidden();
+                return [new WheelEffect.FallThrough()];
 
             case (Phase.Waiting waiting, WheelEvent.Tick tick) when tick.Held >= ShowDelay:
                 _phase = new Phase.Open(waiting.Pages, waiting.Selection);
@@ -268,6 +277,19 @@ public sealed class WheelSession
 
         var scale = MaxRadius / offset.Length;
         return [new WheelEffect.MovePointer(new PointerOffset(offset.X * scale, offset.Y * scale))];
+    }
+
+    /// <summary>The processes of the Shell overlays: Start, Search, Notification Center and Quick Settings.</summary>
+    static readonly string[] ShellOverlays = [];
+
+    bool ShellOverlayFocused()
+    {
+        var process = _foregroundProcess();
+        if (process is null)
+            return false;
+
+        var name = Path.GetFileNameWithoutExtension(process);
+        return ShellOverlays.Any(o => string.Equals(o, name, StringComparison.OrdinalIgnoreCase));
     }
 
     static int InitialSelection(int count, bool backward) =>
