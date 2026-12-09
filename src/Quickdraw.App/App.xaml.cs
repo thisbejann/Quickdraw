@@ -105,6 +105,7 @@ public partial class App : Application
         {
             _hook.Enabled = _settings.Enabled;
             _wheel.Closed += _hook.OnWheelClosed;
+            _wheel.FellThrough += _hook.PassThroughUntilAltUp;
         }
 
         _tray = new TrayIcon(

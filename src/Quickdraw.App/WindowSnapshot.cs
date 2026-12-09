@@ -101,6 +101,24 @@ static unsafe class WindowSnapshot
         return info;
     }
 
+    /// <summary>The image path of the process that owns the foreground window, or null.</summary>
+    public static string? ForegroundProcessPath()
+    {
+        _ = NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var pid);
+        var process = NativeMethods.OpenProcess(NativeMethods.ProcessQueryLimitedInformation, false, pid);
+        if (process == 0)
+            return null;
+
+        try
+        {
+            return QueryPath(process);
+        }
+        finally
+        {
+            NativeMethods.CloseHandle(process);
+        }
+    }
+
     static ProcessInfo Query(uint pid)
     {
         var process = NativeMethods.OpenProcess(NativeMethods.ProcessQueryLimitedInformation, false, pid);

@@ -18,6 +18,8 @@ sealed class KeyHook : IDisposable
     nint _hook;
     bool _swallowedDuringAlt;
     bool _wheelActive;
+    /// <summary>The Wheel gave this Alt+Tab to Windows, so Tab goes there until Alt is released.</summary>
+    bool _passThrough;
     bool _tabDownSwallowed;
     bool _escDownSwallowed;
     readonly HashSet<int> _wheelKeysDownSwallowed = [];
@@ -53,6 +55,9 @@ sealed class KeyHook : IDisposable
     /// <summary>Gives the Wheel's keys back to the focused App when the Wheel closes before Alt is released.</summary>
     public void OnWheelClosed() => _wheelActive = false;
 
+    /// <summary>Lets Tab through to Windows' own Alt+Tab until Alt is released.</summary>
+    public void PassThroughUntilAltUp() => _passThrough = true;
+
     public void Dispose()
     {
         if (_hook == 0)
@@ -86,7 +91,7 @@ sealed class KeyHook : IDisposable
 
         switch ((int)key.VkCode)
         {
-            case NativeMethods.VkTab when !isUp && altDown && (Enabled || _wheelActive) && !IsHeld(NativeMethods.VkControl):
+            case NativeMethods.VkTab when !isUp && altDown && (Enabled || _wheelActive) && !_passThrough && !IsHeld(NativeMethods.VkControl):
                 _swallowedDuringAlt = true;
                 _wheelActive = true;
                 _tabDownSwallowed = true;
@@ -129,6 +134,7 @@ sealed class KeyHook : IDisposable
             case NativeMethods.VkLMenu or NativeMethods.VkRMenu or NativeMethods.VkMenu
                 when isUp && _swallowedDuringAlt:
                 _swallowedDuringAlt = false;
+                _passThrough = false;
                 _wheelActive = false;
                 var vk = (int)key.VkCode;
                 Post(() => _onAltReleased(vk));

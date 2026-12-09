@@ -280,7 +280,7 @@ public sealed class WheelSession
     }
 
     /// <summary>The processes of the Shell overlays: Start, Search, Notification Center and Quick Settings.</summary>
-    static readonly string[] ShellOverlays = [];
+    static readonly string[] ShellOverlays = ["StartMenuExperienceHost", "SearchHost", "ShellExperienceHost", "ShellHost"];
 
     bool ShellOverlayFocused()
     {
