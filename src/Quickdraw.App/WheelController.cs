@@ -31,7 +31,7 @@ sealed class WheelController
         _pins = pins;
         _session = NewSession();
         _view.CreateHandle();
-        _view.PointerMoved += offset => TryDispatch(new WheelEvent.PointerMoved(offset));
+        _view.PointerMoved += (offset, reach) => TryDispatch(new WheelEvent.PointerMoved(offset, reach));
         _view.Clicked += () => TryDispatch(new WheelEvent.Click());
         _view.RightClicked += () => TryDispatch(new WheelEvent.RightClick());
         _view.Scrolled += OnCycleWindow;

@@ -338,11 +338,17 @@ public class WheelSessionTests
         return s;
     }
 
-    static WheelEvent PointAt(double degreesFromTop, double distance = 30)
+    /// <summary>The reach from the Hub of a 1920×1080 monitor at 100% scaling.</summary>
+    static readonly PointerReach Screen = new(960, 540, 960, 540);
+
+    static WheelEvent PointAt(double degreesFromTop, double distance = 60)
     {
         var radians = (degreesFromTop - 90) * Math.PI / 180;
-        return new WheelEvent.PointerMoved(new PointerOffset(distance * Math.Cos(radians), distance * Math.Sin(radians)));
+        return MoveTo(distance * Math.Cos(radians), distance * Math.Sin(radians));
     }
+
+    static WheelEvent MoveTo(double x, double y, PointerReach? reach = null) =>
+        new WheelEvent.PointerMoved(new PointerOffset(x, y), reach ?? Screen);
 
     [Theory]
     [InlineData(0, 0)]
@@ -406,24 +412,77 @@ public class WheelSessionTests
         Assert.Equal(1, s.State.Selection);
     }
 
-    [Fact]
-    public void Handle_PointerWithinMaxRadius_DoesNotMovePointer()
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(90, 2)]
+    [InlineData(135, 3)]
+    [InlineData(270, 6)]
+    public void Handle_PointerFarFromHub_SelectsSlotInItsDirection(double degrees, int slot)
     {
         var s = OpenWith(8);
 
-        Assert.DoesNotContain(s.Handle(PointAt(90, distance: WheelSession.MaxRadius)), e => e is WheelEffect.MovePointer);
+        s.Handle(PointAt(degrees, distance: 500));
+
+        Assert.Equal(slot, s.State.Selection);
     }
 
     [Fact]
-    public void Handle_PointerBeyondMaxRadius_PullsPointerBackAlongSameDirection()
+    public void Handle_PointerMovingFarOutInSameDirection_KeepsSelectionAndLeavesPointer()
+    {
+        var s = OpenWith(8);
+        s.Handle(PointAt(90));
+
+        Assert.Empty(s.Handle(PointAt(100, distance: 200)));
+        Assert.Empty(s.Handle(PointAt(80, distance: 500)));
+        Assert.Equal(2, s.State.Selection);
+    }
+
+    [Fact]
+    public void Handle_SidewaysNudgeFarFromHub_KeepsSelection()
+    {
+        var s = OpenWith(8);
+        s.Handle(MoveTo(400, 0));
+
+        s.Handle(MoveTo(400, 24));
+
+        Assert.Equal(2, s.State.Selection);
+    }
+
+    [Fact]
+    public void Handle_PointerBeyondReach_StopsAtEachEdgeOnItsOwn()
     {
         var s = OpenWith(8);
 
-        var effects = s.Handle(new WheelEvent.PointerMoved(new PointerOffset(300, -400)));
+        var effects = s.Handle(MoveTo(2000, -100));
 
-        var move = Assert.IsType<WheelEffect.MovePointer>(Assert.Single(effects));
-        Assert.Equal(WheelSession.MaxRadius * 0.6, move.Offset.X, 6);
-        Assert.Equal(WheelSession.MaxRadius * -0.8, move.Offset.Y, 6);
+        Assert.Equal([TickEffect, new WheelEffect.MovePointer(new PointerOffset(960, -100))], effects);
+    }
+
+    [Fact]
+    public void Handle_PointerBeyondReach_SelectsByWhereItStopped()
+    {
+        var s = OpenWith(8);
+        var shortTop = new PointerReach(960, 50, 960, 540);
+
+        // Unclamped, (200, -400) points at Slot 1. Stopped at the top edge, (200, -50) points at Slot 2.
+        var effects = s.Handle(MoveTo(200, -400, shortTop));
+
+        Assert.Equal(2, s.State.Selection);
+        Assert.Contains(new WheelEffect.MovePointer(new PointerOffset(200, -50)), effects);
+    }
+
+    [Fact]
+    public void Handle_PointerBackInDeadZone_KeepsSelectionAndAltUpSwitchesToIt()
+    {
+        var target = Win("e");
+        var s = Session(Win("a"), Win("b"), Win("c"), Win("d"), target);
+        s.Handle(Fwd);
+        ReachShowDelay(s);
+        s.Handle(PointAt(180, distance: 400));
+
+        Assert.Empty(s.Handle(PointAt(0, distance: WheelSession.DeadZone - 1)));
+        Assert.Equal(4, s.State.Selection);
+        Assert.Contains(new WheelEffect.SwitchTo(target.Handle, false), s.Handle(new WheelEvent.AltUp()));
     }
 
     [Fact]
@@ -431,7 +490,7 @@ public class WheelSessionTests
     {
         var s = Session(Win("a"));
 
-        Assert.Empty(s.Handle(new WheelEvent.PointerMoved(new PointerOffset(300, 0))));
+        Assert.Empty(s.Handle(MoveTo(300, 0)));
         Assert.False(s.State.IsShown);
     }
 
@@ -526,15 +585,11 @@ public class WheelSessionTests
     }
 
     [Fact]
-    public void Handle_PointerChangingSelectionBeyondMaxRadius_PlaysTickAndPullsBack()
+    public void Handle_PointerChangingSelectionFarFromHub_OnlyTicks()
     {
         var s = OpenWith(8);
 
-        var effects = s.Handle(PointAt(90, distance: 300));
-
-        Assert.Equal(2, effects.Count);
-        Assert.Equal(TickEffect, effects[0]);
-        Assert.IsType<WheelEffect.MovePointer>(effects[1]);
+        Assert.Equal([TickEffect], s.Handle(PointAt(90, distance: 300)));
     }
 
     [Fact]
@@ -935,7 +990,7 @@ public class WheelSessionTests
         var s = OpenWith(17);
         s.Handle(PointAt(180));
         s.Handle(NextPage);
-        s.Handle(new WheelEvent.PointerMoved(new PointerOffset(0, 0)));
+        s.Handle(MoveTo(0, 0));
 
         s.Handle(PointAt(180));
 
