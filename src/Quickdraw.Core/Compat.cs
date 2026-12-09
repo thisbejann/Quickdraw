@@ -7,6 +7,8 @@ public static class Compat
 {
     public static double Clamp(double value, double min, double max) => value < min ? min : value > max ? max : value;
 
+    public static int Clamp(int value, int min, int max) => value < min ? min : value > max ? max : value;
+
     public static TimeSpan GetElapsedTime(long from) => GetElapsedTime(from, Stopwatch.GetTimestamp());
 
     public static TimeSpan GetElapsedTime(long from, long to) =>

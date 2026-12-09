@@ -509,4 +509,25 @@ public class PinTests
 
         Assert.False(PinnedSlots(s)[0].CantLaunch);
     }
+
+    [Fact]
+    public void Strip_RunningPinWithSeveralWindows_ShowsOnThePinnedPage()
+    {
+        var windows = new[] { Win("a"), Win("a"), Win("a"), Win("a"), Win("a"), Win("a"), Win("b") };
+        var s = OpenSession(windows, Pins("a"));
+        s.Handle(PinnedPage);
+
+        var strip = Assert.IsType<StripView>(s.State.Strip);
+        Assert.Equal([0, 1, 2, 3, 4], strip.Items.Select(x => x.WindowIndex));
+        Assert.Equal((0, 1), (strip.HiddenBefore, strip.HiddenAfter));
+    }
+
+    [Fact]
+    public void Strip_PinThatIsNotRunning_Absent()
+    {
+        var s = OpenSession([Win("b")], Pins("closed"));
+        s.Handle(PinnedPage);
+
+        Assert.Null(s.State.Strip);
+    }
 }

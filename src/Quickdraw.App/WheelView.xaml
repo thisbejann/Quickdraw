@@ -10,10 +10,13 @@
         <Image x:Name="PlainBackdrop" Stretch="Fill" />
         <Image x:Name="DimmedBackdrop" Stretch="Fill" Opacity="0" RenderOptions.BitmapScalingMode="Linear" />
         <Viewbox StretchDirection="DownOnly" Margin="24">
-            <Canvas x:Name="Wheel" Width="600" Height="600" Opacity="0" RenderTransformOrigin="0.5,0.5">
-                <Canvas.RenderTransform>
-                    <ScaleTransform x:Name="WheelScale" />
-                </Canvas.RenderTransform>
+            <!-- 112 free above and below the 600 Wheel: the Strip fits below, and the Wheel stays centred. -->
+            <Canvas x:Name="Stage" Width="600" Height="824">
+                <Canvas x:Name="Wheel" Canvas.Top="112" Width="600" Height="600" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <Canvas.RenderTransform>
+                        <ScaleTransform x:Name="WheelScale" />
+                    </Canvas.RenderTransform>
+                </Canvas>
             </Canvas>
         </Viewbox>
     </Grid>

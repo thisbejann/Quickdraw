@@ -24,21 +24,22 @@ public sealed class WheelSession
             public IReadOnlyList<AppSlot> Slots => Pages[0].Slots;
         }
 
-        /// <summary>WindowIndex indexes the selected Slot's Windows; it goes back to 0 whenever the Selection moves to another Slot.</summary>
+        /// <summary>WindowIndex indexes the selected Slot's Windows; it goes back to 0 whenever the Selection moves to another Slot. StripStart is the first Window the Strip shows.</summary>
         public sealed record Open(
             IReadOnlyList<WheelPage> Pages,
             int Selection,
             int PageIndex = 0,
             int WindowIndex = 0,
             int SlotUnderPointer = -1,
-            string? Notice = null) : Phase
+            string? Notice = null,
+            int StripStart = 0) : Phase
         {
             public WheelPage Page => Pages[PageIndex];
 
             public IReadOnlyList<AppSlot> Slots => Page.Slots;
 
             public Open Select(int slot) =>
-                slot == Selection ? this : this with { Selection = slot, WindowIndex = 0, Notice = null };
+                slot == Selection ? this : this with { Selection = slot, WindowIndex = 0, StripStart = 0, Notice = null };
         }
     }
 
@@ -75,7 +76,7 @@ public sealed class WheelSession
     public WheelState State => _phase switch
     {
         Phase.Open open =>
-            new WheelState(true, open.Pages, open.PageIndex, open.Selection, open.WindowIndex, open.Notice),
+            new WheelState(true, open.Pages, open.PageIndex, open.Selection, open.WindowIndex, open.Notice, open.StripStart),
         _ => new WheelState(false, [], 0, -1, 0),
     };
 
@@ -126,7 +127,10 @@ public sealed class WheelSession
                 if (window == open.WindowIndex)
                     return [];
 
-                _phase = open with { WindowIndex = window, Notice = null };
+                var count = open.Slots[open.Selection].Windows.Count;
+                var start = Compat.Clamp(open.StripStart, window - (WheelState.StripCapacity - 1), window);
+                start = Compat.Clamp(start, 0, Math.Max(0, count - WheelState.StripCapacity));
+                _phase = open with { WindowIndex = window, StripStart = start, Notice = null };
                 return [new WheelEffect.PlaySound(Sound.Tick)];
 
             case (Phase.Open open, WheelEvent.StepPage step):
@@ -177,6 +181,7 @@ public sealed class WheelSession
             SlotUnderPointer = -1,
             Selection = open.Pages[page].Slots.Count == 0 ? -1 : 0,
             WindowIndex = 0,
+            StripStart = 0,
             Notice = null,
         };
         return [new WheelEffect.PlaySound(Sound.Tick), ToHub];
@@ -215,6 +220,7 @@ public sealed class WheelSession
             Pages = WithPins(open.Pages),
             Selection = Math.Min(open.Selection, _pins.Count - 1),
             WindowIndex = 0,
+            StripStart = 0,
             Notice = null,
         };
         return [new WheelEffect.PinsChanged(_pins)];
