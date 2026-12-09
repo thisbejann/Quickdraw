@@ -338,18 +338,6 @@ public class WheelSessionTests
         return s;
     }
 
-    /// <summary>The reach from the Hub of a 1920×1080 monitor at 100% scaling.</summary>
-    static readonly PointerReach Screen = new(960, 540, 960, 540);
-
-    static WheelEvent PointAt(double degreesFromTop, double distance = 60)
-    {
-        var radians = (degreesFromTop - 90) * Math.PI / 180;
-        return MoveTo(distance * Math.Cos(radians), distance * Math.Sin(radians));
-    }
-
-    static WheelEvent MoveTo(double x, double y, PointerReach? reach = null) =>
-        new WheelEvent.PointerMoved(new PointerOffset(x, y), reach ?? Screen);
-
     [Theory]
     [InlineData(0, 0)]
     [InlineData(45, 1)]
@@ -361,7 +349,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        s.Handle(PointAt(degrees));
+        s.Handle(Pointer.Toward(degrees));
 
         Assert.Equal(slot, s.State.Selection);
     }
@@ -375,9 +363,9 @@ public class WheelSessionTests
     public void Handle_PointerNearSlotBoundary_SelectsSlotUnderPointer(double degrees, int slot)
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(180));
+        s.Handle(Pointer.Toward(180));
 
-        s.Handle(PointAt(degrees));
+        s.Handle(Pointer.Toward(degrees));
 
         Assert.Equal(slot, s.State.Selection);
     }
@@ -387,7 +375,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        s.Handle(PointAt(180, distance: WheelSession.DeadZone - 1));
+        s.Handle(Pointer.Toward(180, distance: 29));
 
         Assert.Equal(1, s.State.Selection);
     }
@@ -397,7 +385,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        s.Handle(PointAt(180, distance: WheelSession.DeadZone + 1));
+        s.Handle(Pointer.Toward(180, distance: 31));
 
         Assert.Equal(4, s.State.Selection);
     }
@@ -407,7 +395,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(3);
 
-        s.Handle(PointAt(180));
+        s.Handle(Pointer.Toward(180));
 
         Assert.Equal(1, s.State.Selection);
     }
@@ -421,7 +409,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        s.Handle(PointAt(degrees, distance: 500));
+        s.Handle(Pointer.Toward(degrees, distance: 500));
 
         Assert.Equal(slot, s.State.Selection);
     }
@@ -430,10 +418,10 @@ public class WheelSessionTests
     public void Handle_PointerMovingFarOutInSameDirection_KeepsSelectionAndLeavesPointer()
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
 
-        Assert.Empty(s.Handle(PointAt(100, distance: 200)));
-        Assert.Empty(s.Handle(PointAt(80, distance: 500)));
+        Assert.Empty(s.Handle(Pointer.Toward(100, distance: 200)));
+        Assert.Empty(s.Handle(Pointer.Toward(80, distance: 500)));
         Assert.Equal(2, s.State.Selection);
     }
 
@@ -441,9 +429,9 @@ public class WheelSessionTests
     public void Handle_SidewaysNudgeFarFromHub_KeepsSelection()
     {
         var s = OpenWith(8);
-        s.Handle(MoveTo(400, 0));
+        s.Handle(Pointer.At(400, 0));
 
-        s.Handle(MoveTo(400, 24));
+        s.Handle(Pointer.At(400, 24));
 
         Assert.Equal(2, s.State.Selection);
     }
@@ -453,7 +441,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        var effects = s.Handle(MoveTo(2000, -100));
+        var effects = s.Handle(Pointer.At(2000, -100));
 
         Assert.Equal([TickEffect, new WheelEffect.MovePointer(new PointerOffset(960, -100))], effects);
     }
@@ -465,7 +453,7 @@ public class WheelSessionTests
         var shortTop = new PointerReach(960, 50, 960, 540);
 
         // Unclamped, (200, -400) points at Slot 1. Stopped at the top edge, (200, -50) points at Slot 2.
-        var effects = s.Handle(MoveTo(200, -400, shortTop));
+        var effects = s.Handle(Pointer.At(200, -400, shortTop));
 
         Assert.Equal(2, s.State.Selection);
         Assert.Contains(new WheelEffect.MovePointer(new PointerOffset(200, -50)), effects);
@@ -478,9 +466,9 @@ public class WheelSessionTests
         var s = Session(Win("a"), Win("b"), Win("c"), Win("d"), target);
         s.Handle(Fwd);
         ReachShowDelay(s);
-        s.Handle(PointAt(180, distance: 400));
+        s.Handle(Pointer.Toward(180, distance: 400));
 
-        Assert.Empty(s.Handle(PointAt(0, distance: WheelSession.DeadZone - 1)));
+        Assert.Empty(s.Handle(Pointer.Toward(0, distance: WheelSession.DeadZone - 1)));
         Assert.Equal(4, s.State.Selection);
         Assert.Contains(new WheelEffect.SwitchTo(target.Handle, false), s.Handle(new WheelEvent.AltUp()));
     }
@@ -490,7 +478,7 @@ public class WheelSessionTests
     {
         var s = Session(Win("a"));
 
-        Assert.Empty(s.Handle(MoveTo(300, 0)));
+        Assert.Empty(s.Handle(Pointer.At(300, 0)));
         Assert.False(s.State.IsShown);
     }
 
@@ -498,10 +486,10 @@ public class WheelSessionTests
     public void Handle_TabAfterFlick_StepsFromFlickedSlotAndPutsPointerOnHub()
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
 
         Assert.Contains(new WheelEffect.MovePointer(new PointerOffset(0, 0)), s.Handle(Fwd));
-        s.Handle(PointAt(90, distance: WheelSession.DeadZone - 1));
+        s.Handle(Pointer.Toward(90, distance: WheelSession.DeadZone - 1));
 
         Assert.Equal(3, s.State.Selection);
     }
@@ -510,10 +498,10 @@ public class WheelSessionTests
     public void Handle_FlickAfterTab_SelectsNewSlot()
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
         s.Handle(Fwd);
 
-        s.Handle(PointAt(180));
+        s.Handle(Pointer.Toward(180));
 
         Assert.Equal(4, s.State.Selection);
     }
@@ -522,12 +510,12 @@ public class WheelSessionTests
     public void Handle_ReopenAfterFlick_FlickSelectsAgain()
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
         s.Handle(new WheelEvent.Escape());
         s.Handle(Fwd);
         ReachShowDelay(s);
 
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
 
         Assert.Equal(2, s.State.Selection);
     }
@@ -539,7 +527,7 @@ public class WheelSessionTests
         var s = Session(Win("a"), Win("b"), target);
         s.Handle(Fwd);
         ReachShowDelay(s);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
 
         var effects = s.Handle(new WheelEvent.Click());
 
@@ -571,17 +559,17 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        Assert.Equal([TickEffect], s.Handle(PointAt(90)));
+        Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90)));
     }
 
     [Fact]
     public void Handle_PointerKeepingSelection_PlaysNothing()
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
 
-        Assert.Empty(s.Handle(PointAt(95)));
-        Assert.Empty(s.Handle(PointAt(90, distance: WheelSession.DeadZone - 1)));
+        Assert.Empty(s.Handle(Pointer.Toward(95)));
+        Assert.Empty(s.Handle(Pointer.Toward(90, distance: WheelSession.DeadZone - 1)));
     }
 
     [Fact]
@@ -589,7 +577,7 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        Assert.Equal([TickEffect], s.Handle(PointAt(90, distance: 300)));
+        Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90, distance: 300)));
     }
 
     [Fact]
@@ -619,10 +607,10 @@ public class WheelSessionTests
     public void Handle_SameFlickAfterTab_SelectsThatSlotAgain()
     {
         var s = OpenWith(8);
-        s.Handle(PointAt(90));
+        s.Handle(Pointer.Toward(90));
         s.Handle(Fwd);
 
-        Assert.Equal([TickEffect], s.Handle(PointAt(90)));
+        Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90)));
         Assert.Equal(2, s.State.Selection);
     }
 
@@ -827,10 +815,10 @@ public class WheelSessionTests
     public void Handle_PointerStillOnSlot_KeepsCycledWindow()
     {
         var (s, b) = OpenOnThreeWindows();
-        s.Handle(PointAt(45));
+        s.Handle(Pointer.Toward(45));
         s.Handle(Older);
 
-        s.Handle(PointAt(50));
+        s.Handle(Pointer.Toward(50));
 
         Assert.Equal(b[1], s.State.SelectedWindow);
     }
@@ -988,11 +976,11 @@ public class WheelSessionTests
     public void Handle_SameFlickAfterPageChange_Selects()
     {
         var s = OpenWith(17);
-        s.Handle(PointAt(180));
+        s.Handle(Pointer.Toward(180));
         s.Handle(NextPage);
-        s.Handle(MoveTo(0, 0));
+        s.Handle(Pointer.At(0, 0));
 
-        s.Handle(PointAt(180));
+        s.Handle(Pointer.Toward(180));
 
         Assert.Equal(4, s.State.Selection);
     }

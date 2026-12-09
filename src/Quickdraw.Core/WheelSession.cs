@@ -138,8 +138,8 @@ public sealed class WheelSession
                 var selection = under != open.SlotUnderPointer && under >= 0 && under < open.Slots.Count ? under : open.Selection;
                 _phase = open.Select(selection) with { SlotUnderPointer = under };
 
-                WheelEffect[] stop = pointer == moved.Offset ? [] : [new WheelEffect.MovePointer(pointer)];
-                return selection == open.Selection ? stop : [new WheelEffect.PlaySound(Sound.Tick), .. stop];
+                WheelEffect[] heldAtEdge = pointer == moved.Offset ? [] : [new WheelEffect.MovePointer(pointer)];
+                return selection == open.Selection ? heldAtEdge : [new WheelEffect.PlaySound(Sound.Tick), .. heldAtEdge];
 
             default:
                 return [];
