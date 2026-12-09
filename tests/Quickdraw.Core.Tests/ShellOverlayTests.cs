@@ -66,7 +66,7 @@ public class ShellOverlayTests
     }
 
     [Fact]
-    public void Handle_ShowDelayWhileOverlayStillFocused_FallsThroughToWindows()
+    public void Handle_ShowDelayWhileOverlayStillFocused_FallsBackToWindows()
     {
         _foreground = Start;
         var s = Session(Win("a"), Win("b"));
@@ -74,13 +74,13 @@ public class ShellOverlayTests
 
         var effects = ReachShowDelay(s);
 
-        Assert.Equal([new WheelEffect.FallThrough()], effects);
+        Assert.Equal([new WheelEffect.FallBackToWindows()], effects);
         Assert.False(s.State.IsShown);
         Assert.False(s.IsWaitingToShow);
     }
 
     [Fact]
-    public void Handle_AltUpAfterFallThrough_SwitchesNothing()
+    public void Handle_AltUpAfterFallingBack_SwitchesNothing()
     {
         _foreground = Start;
         var s = Session(Win("a"), Win("b"));

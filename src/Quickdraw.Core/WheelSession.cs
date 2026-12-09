@@ -45,6 +45,9 @@ public sealed class WheelSession
         }
     }
 
+    /// <summary>The processes of the Shell overlays: Start, Search, Notification Center and Quick Settings.</summary>
+    static readonly string[] ShellOverlays = ["StartMenuExperienceHost", "SearchHost", "ShellExperienceHost", "ShellHost"];
+
     readonly Func<IReadOnlyList<WindowInfo>> _snapshot;
     readonly Func<WindowHandle, bool> _stillOpen;
     readonly HashSet<string> _failedToLaunch = new(StringComparer.OrdinalIgnoreCase);
@@ -97,7 +100,7 @@ public sealed class WheelSession
             // The Wheel can't draw above a Shell overlay, so Windows' own Alt+Tab takes over.
             case (Phase.Waiting, WheelEvent.Tick tick) when tick.Held >= ShowDelay && ShellOverlayFocused():
                 _phase = new Phase.Hidden();
-                return [new WheelEffect.FallThrough()];
+                return [new WheelEffect.FallBackToWindows()];
 
             case (Phase.Waiting waiting, WheelEvent.Tick tick) when tick.Held >= ShowDelay:
                 _phase = new Phase.Open(waiting.Pages, waiting.Selection);
@@ -278,9 +281,6 @@ public sealed class WheelSession
         var scale = MaxRadius / offset.Length;
         return [new WheelEffect.MovePointer(new PointerOffset(offset.X * scale, offset.Y * scale))];
     }
-
-    /// <summary>The processes of the Shell overlays: Start, Search, Notification Center and Quick Settings.</summary>
-    static readonly string[] ShellOverlays = ["StartMenuExperienceHost", "SearchHost", "ShellExperienceHost", "ShellHost"];
 
     bool ShellOverlayFocused()
     {

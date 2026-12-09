@@ -105,21 +105,14 @@ static unsafe class WindowSnapshot
     public static string? ForegroundProcessPath()
     {
         _ = NativeMethods.GetWindowThreadProcessId(NativeMethods.GetForegroundWindow(), out var pid);
-        var process = NativeMethods.OpenProcess(NativeMethods.ProcessQueryLimitedInformation, false, pid);
-        if (process == 0)
-            return null;
-
-        try
-        {
-            return QueryPath(process);
-        }
-        finally
-        {
-            NativeMethods.CloseHandle(process);
-        }
+        return WithProcess(pid, QueryPath);
     }
 
-    static ProcessInfo Query(uint pid)
+    static ProcessInfo Query(uint pid) =>
+        WithProcess(pid, process => new ProcessInfo(QueryPath(process), QueryPackageAumid(process)));
+
+    /// <summary>Reads from the process through a query handle, or returns the default when it can't be opened.</summary>
+    static T? WithProcess<T>(uint pid, Func<nint, T> read)
     {
         var process = NativeMethods.OpenProcess(NativeMethods.ProcessQueryLimitedInformation, false, pid);
         if (process == 0)
@@ -127,7 +120,7 @@ static unsafe class WindowSnapshot
 
         try
         {
-            return new ProcessInfo(QueryPath(process), QueryPackageAumid(process));
+            return read(process);
         }
         finally
         {

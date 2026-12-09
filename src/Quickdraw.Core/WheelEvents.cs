@@ -74,5 +74,5 @@ public abstract record WheelEffect
     public sealed record CloseShellOverlay : WheelEffect;
 
     /// <summary>Give this Alt+Tab to Windows, and every Tab until Alt is released.</summary>
-    public sealed record FallThrough : WheelEffect;
+    public sealed record FallBackToWindows : WheelEffect;
 }
