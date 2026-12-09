@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using Quickdraw.Core;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
@@ -55,10 +56,13 @@ sealed partial class WheelView
         if (strip.HiddenBefore > 0)
             AddCount($"‹ +{strip.HiddenBefore}", PictureRect(strip.Items.Count, 0).Left, TextAlignment.Left);
         if (strip.HiddenAfter > 0)
-            AddCount($"+{strip.HiddenAfter} ›", PictureRect(strip.Items.Count, strip.Items.Count - 1).Right - CardWidth, TextAlignment.Right);
+            AddCount($"+{strip.HiddenAfter} ›", PictureRect(strip.Items.Count, strip.Items.Count - 1).Left, TextAlignment.Right);
 
+        // Every card shows the same App's icon, so look it up once (a hung Window can take 100 ms to answer).
+        var appIcon = new Image();
+        AppIcons.Show(slot, appIcon);
         for (var i = 0; i < strip.Items.Count; i++)
-            AddCard(slot, strip.Items[i], PictureRect(strip.Items.Count, i));
+            AddCard(appIcon, strip.Items[i], PictureRect(strip.Items.Count, i));
     }
 
     void AddCount(string text, double left, TextAlignment alignment)
@@ -77,7 +81,7 @@ sealed partial class WheelView
         _stripLayer.Children.Add(label);
     }
 
-    void AddCard(AppSlot slot, StripItem item, Rect picture)
+    void AddCard(Image appIcon, StripItem item, Rect picture)
     {
         var picturePlate = new Rectangle
         {
@@ -90,8 +94,8 @@ sealed partial class WheelView
         };
         Place(picturePlate, picture.Left, picture.Top);
 
-        var icon = new Image { Width = StripIconSize, Height = StripIconSize };
-        AppIcons.Show(new AppSlot(slot.AppId, slot.Name, [item.Window]), icon);
+        var icon = new Image { Width = StripIconSize, Height = StripIconSize, Opacity = item.IsPlaceholder ? .7 : 1 };
+        icon.SetBinding(Image.SourceProperty, new Binding(nameof(Image.Source)) { Source = appIcon });
         Place(icon, picture.Left + (picture.Width - StripIconSize) / 2, picture.Top + (picture.Height - StripIconSize) / 2);
 
         if (item.IsHighlighted)
