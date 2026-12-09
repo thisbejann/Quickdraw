@@ -27,11 +27,11 @@ The middle of the **Wheel**. The pointer rests there when the Wheel opens, and a
 _Avoid_: center, origin
 
 **Selection**:
-The **Slot** the **Wheel** is pointing at, and within it the **Window** that a **Switch** would bring forward. When a **Strip** shows, that Window is the one highlighted in it.
+The **Slot** the **Wheel** is pointing at, and within it the **Window** that a **Switch** would bring forward. When a **Strip** shows, it marks that Window.
 _Avoid_: highlight, focus, hover
 
 **Strip**:
-The row of the selected **App**'s **Window** thumbnails under the **Wheel**, shown when it has more than one Window. The mouse wheel moves the **Selection** along it.
+The row of the selected **App**'s **Window** thumbnails under the **Wheel**, shown when that App has more than one Window. The mouse wheel or ↑/↓ moves the **Selection** along it.
 _Avoid_: carousel, preview bar
 
 **Switch**:
