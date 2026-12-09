@@ -63,7 +63,15 @@ sealed partial class WheelView
         _stripLayer.Children.Clear();
         _cards.Clear();
         _thumbnailsDue = true;
-        if (strip is null || state.SelectedSlot is not { } slot)
+        AddCards(strip, state.SelectedSlot);
+
+        // In the same pass as the cards, so no thumbnail outlasts its card by a frame.
+        ShowThumbnailsWhenOpen(_clock.Elapsed);
+    }
+
+    void AddCards(StripView? strip, AppSlot? slot)
+    {
+        if (strip is null || slot is null)
             return;
 
         if (strip.HiddenBefore > 0)
@@ -179,8 +187,7 @@ sealed partial class WheelView
             };
         }
 
-        var (shown, log) = _thumbnails.Show(new WindowInteropHelper(this).Handle, areas);
-        PerfLog.Write(log);
+        var shown = _thumbnails.Sync(new WindowInteropHelper(this).Handle, areas);
 
         // A thumbnail covers its card's App icon only where the Window's shape reaches, so the icon goes.
         foreach (var (item, _, icon) in _cards)

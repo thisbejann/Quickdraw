@@ -12,8 +12,8 @@ sealed class StripThumbnails
     /// Shows a thumbnail of each Window inside its area, in physical pixels of <paramref name="destination"/>, keeping its aspect ratio.
     /// Thumbnails of Windows not in <paramref name="areas"/> are removed.
     /// </summary>
-    /// <returns>The Windows that now show a thumbnail, and a perf.log line about the call.</returns>
-    public (HashSet<WindowHandle> Shown, string Log) Show(nint destination, IReadOnlyDictionary<WindowHandle, NativeRect> areas)
+    /// <returns>The Windows that now show a thumbnail.</returns>
+    public HashSet<WindowHandle> Sync(nint destination, IReadOnlyDictionary<WindowHandle, NativeRect> areas)
     {
         var started = Stopwatch.GetTimestamp();
         var (kept, registered) = (0, 0);
@@ -44,9 +44,14 @@ sealed class StripThumbnails
                 Remove(window);
         }
 
-        var milliseconds = Compat.GetElapsedTime(started, Stopwatch.GetTimestamp()).TotalMilliseconds;
-        return (shown, FormattableString.Invariant(
-            $"strip thumbnails {milliseconds:F1} ms: {registered} registered, {kept} kept, {shown.Count} shown"));
+        if (areas.Count > 0)
+        {
+            var milliseconds = Compat.GetElapsedTime(started, Stopwatch.GetTimestamp()).TotalMilliseconds;
+            PerfLog.Write(FormattableString.Invariant(
+                $"strip thumbnails {milliseconds:F1} ms: {registered} registered, {kept} kept, {shown.Count} shown"));
+        }
+
+        return shown;
     }
 
     /// <summary>Removes every thumbnail, so none outlives the open Wheel.</summary>
