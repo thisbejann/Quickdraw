@@ -1053,4 +1053,160 @@ public class WheelSessionTests
 
         Assert.Equal(0, s.State.PageIndex);
     }
+
+    /// <summary>A session open on one App with the given Windows (a minimized one at each index in <paramref name="minimized"/>), plus a second App with a single Window.</summary>
+    static WheelSession OpenStrip(int windows, params int[] minimized)
+    {
+        var app = Enumerable.Range(0, windows).Select(i => Win("a", minimized: minimized.Contains(i)));
+        var s = Session([.. app, Win("other")]);
+        s.Handle(Back);
+        s.Handle(Fwd);
+        ReachShowDelay(s);
+        return s;
+    }
+
+    /// <summary>What the Strip shows: the visible Window indexes, the highlighted one, and the hidden counts.</summary>
+    static (string Visible, int? Highlighted, int Before, int After) StripOf(WheelSession s)
+    {
+        var strip = Assert.IsType<StripView>(s.State.Strip);
+        return (
+            string.Concat(strip.Items.Select(x => x.WindowIndex)),
+            strip.Items.Where(x => x.IsHighlighted).Select(x => (int?)x.WindowIndex).SingleOrDefault(),
+            strip.HiddenBefore,
+            strip.HiddenAfter);
+    }
+
+    static void Cycle(WheelSession s, WheelEvent e, int times)
+    {
+        for (var i = 0; i < times; i++)
+            s.Handle(e);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Strip_AppWithFewerThanTwoWindows_Absent(int windows)
+    {
+        var s = windows == 0 ? OpenWith(0) : OpenStrip(1);
+        if (windows == 1)
+            s.Handle(Fwd);
+        if (windows == 0)
+            ReachShowDelay(s);
+
+        Assert.Null(s.State.Strip);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void Strip_TwoToFiveWindows_ShowsAllWithNoOverflow(int windows)
+    {
+        var s = OpenStrip(windows);
+
+        Assert.Equal((string.Concat(Enumerable.Range(0, windows)), 0, 0, 0), StripOf(s));
+        s.Handle(Older);
+        Assert.Equal((string.Concat(Enumerable.Range(0, windows)), 1, 0, 0), StripOf(s));
+    }
+
+    [Fact]
+    public void Strip_ForwardThroughEightWindows_SlidesOnlyWhenNeeded()
+    {
+        var s = OpenStrip(8);
+        List<(string Visible, int? Highlighted, int Before, int After)> seen = [StripOf(s)];
+
+        for (var i = 0; i < 7; i++)
+        {
+            s.Handle(Older);
+            seen.Add(StripOf(s));
+        }
+
+        Assert.Equal(
+            [
+                ("01234", 0, 0, 3),
+                ("01234", 1, 0, 3),
+                ("01234", 2, 0, 3),
+                ("01234", 3, 0, 3),
+                ("01234", 4, 0, 3),
+                ("12345", 5, 1, 2),
+                ("23456", 6, 2, 1),
+                ("34567", 7, 3, 0),
+            ],
+            seen);
+    }
+
+    [Fact]
+    public void Strip_BackwardAfterSliding_StaysUntilHighlightLeavesTheRange()
+    {
+        var s = OpenStrip(8);
+        Cycle(s, Newer, 1);
+        Assert.Equal(("34567", 7, 3, 0), StripOf(s));
+
+        Cycle(s, Newer, 4);
+        Assert.Equal(("34567", 3, 3, 0), StripOf(s));
+
+        s.Handle(Newer);
+        Assert.Equal(("23456", 2, 2, 1), StripOf(s));
+    }
+
+    [Fact]
+    public void Strip_ForwardWrap_PinsBackToTheStart()
+    {
+        var s = OpenStrip(8);
+        Cycle(s, Older, 7);
+
+        s.Handle(Older);
+
+        Assert.Equal(("01234", 0, 0, 3), StripOf(s));
+    }
+
+    [Fact]
+    public void Strip_BackwardWrap_PinsToTheEnd()
+    {
+        var s = OpenStrip(8);
+
+        s.Handle(Newer);
+
+        Assert.Equal(("34567", 7, 3, 0), StripOf(s));
+    }
+
+    [Fact]
+    public void Strip_SelectionMovesToAnotherSlot_RangeStartsOverOnReturn()
+    {
+        var s = OpenStrip(8);
+        Cycle(s, Older, 7);
+        s.Handle(Fwd);
+        Assert.Null(s.State.Strip);
+
+        s.Handle(Fwd);
+
+        Assert.Equal(("01234", 0, 0, 3), StripOf(s));
+    }
+
+    [Fact]
+    public void Strip_MinimizedWindows_ArePlaceholders()
+    {
+        var s = OpenStrip(3, 1);
+
+        var items = Assert.IsType<StripView>(s.State.Strip).Items;
+
+        Assert.Equal([false, true, false], items.Select(x => x.IsPlaceholder));
+    }
+
+    [Fact]
+    public void Strip_WhileWaitingOrHidden_Absent()
+    {
+        var s = Session(Win("a"), Win("a"), Win("b"));
+        Assert.Null(s.State.Strip);
+
+        s.Handle(Fwd);
+        s.Handle(Fwd);
+        Assert.Null(s.State.Strip);
+
+        ReachShowDelay(s);
+        Assert.NotNull(s.State.Strip);
+
+        s.Handle(new WheelEvent.Escape());
+        Assert.Null(s.State.Strip);
+    }
 }

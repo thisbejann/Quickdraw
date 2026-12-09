@@ -20,6 +20,12 @@ public enum PageKind
 /// <summary>One set of Slots, and the Label its tab shows in the Hub. EmptyText takes the App name's place when no Slot holds an App.</summary>
 public sealed record WheelPage(PageKind Kind, string Label, string EmptyText, IReadOnlyList<AppSlot> Slots);
 
+/// <summary>One card of the Strip: the Window at WindowIndex in the Slot, a placeholder when it is minimized (it has no picture).</summary>
+public sealed record StripItem(int WindowIndex, WindowInfo Window, bool IsPlaceholder, bool IsHighlighted);
+
+/// <summary>The Strip's visible cards, and how many Windows are hidden off each end.</summary>
+public sealed record StripView(IReadOnlyList<StripItem> Items, int HiddenBefore, int HiddenAfter);
+
 /// <summary>What the Wheel shows. Selection is -1 when the Wheel is hidden or its Page has no Apps; WindowIndex indexes the selected Slot's Windows. Pages is empty while the Wheel is hidden. Notice is a message about the last action, until the Selection, Page or Pins change.</summary>
 public sealed record WheelState(
     bool IsShown,
@@ -27,8 +33,12 @@ public sealed record WheelState(
     int PageIndex,
     int Selection,
     int WindowIndex,
-    string? Notice = null)
+    string? Notice = null,
+    int StripStart = 0)
 {
+    /// <summary>The most Windows the Strip shows at once.</summary>
+    public const int StripCapacity = 5;
+
     public IReadOnlyList<AppSlot> Slots => IsShown ? Pages[PageIndex].Slots : [];
 
     /// <summary>The selected App's name or, when the Page has no Apps, why.</summary>
@@ -37,6 +47,24 @@ public sealed record WheelState(
     public AppSlot? SelectedSlot => Selection >= 0 ? Slots[Selection] : null;
 
     public WindowInfo? SelectedWindow => SelectedSlot is { Windows.Count: > 0 } slot ? slot.Windows[WindowIndex] : null;
+
+    /// <summary>The selected App's Windows as cards. Null unless the Wheel is shown and the selected Slot has two or more Windows.</summary>
+    public StripView? Strip
+    {
+        get
+        {
+            if (SelectedSlot is not { Windows.Count: > 1 } slot)
+                return null;
+
+            var count = slot.Windows.Count;
+            var shown = Math.Min(StripCapacity, count);
+            var start = Compat.Clamp(StripStart, 0, count - shown);
+            var items = Enumerable.Range(start, shown)
+                .Select(i => new StripItem(i, slot.Windows[i], slot.Windows[i].Minimized, i == WindowIndex))
+                .ToList();
+            return new StripView(items, start, count - start - shown);
+        }
+    }
 
     /// <summary>The Hub's second line: the Notice, why the selected App can't be reached, or its Window's title.</summary>
     public string HubDetail =>
