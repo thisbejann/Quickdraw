@@ -465,6 +465,7 @@ sealed partial class WheelView : Window
         _sleepTimer.Start();
         _selection = _deselected = -1;
         _renderedStrip = null;
+        _stripIcon = null;
         _stripLayer.Children.Clear();
         _wedge.Visibility = Visibility.Collapsed;
     }

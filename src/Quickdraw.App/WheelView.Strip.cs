@@ -27,6 +27,10 @@ sealed partial class WheelView
     readonly Canvas _stripLayer = new();
     string? _renderedStrip;
 
+    // The App icon every card binds to, kept while the same App stays selected so moving the highlight doesn't look it up again.
+    Image? _stripIcon;
+    string? _stripIconApp;
+
     /// <summary>
     /// Where the picture of the card at <paramref name="position"/> of <paramref name="count"/> goes, in Wheel coordinates.
     /// The ring, caption and counts all sit outside this rectangle, since DWM draws a live thumbnail over it.
@@ -58,11 +62,16 @@ sealed partial class WheelView
         if (strip.HiddenAfter > 0)
             AddCount($"+{strip.HiddenAfter} ›", PictureRect(strip.Items.Count, strip.Items.Count - 1).Left, TextAlignment.Right);
 
-        // Every card shows the same App's icon, so look it up once (a hung Window can take 100 ms to answer).
-        var appIcon = new Image();
-        AppIcons.Show(slot, appIcon);
+        // Every card shows the same App's icon, so look it up once per App (a hung Window can take 100 ms to answer).
+        if (_stripIcon is null || _stripIconApp != slot.AppId)
+        {
+            _stripIcon = new Image();
+            _stripIconApp = slot.AppId;
+            AppIcons.Show(slot, _stripIcon);
+        }
+
         for (var i = 0; i < strip.Items.Count; i++)
-            AddCard(appIcon, strip.Items[i], PictureRect(strip.Items.Count, i));
+            AddCard(_stripIcon, strip.Items[i], PictureRect(strip.Items.Count, i));
     }
 
     void AddCount(string text, double left, TextAlignment alignment)
