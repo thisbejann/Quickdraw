@@ -643,6 +643,16 @@ public class WheelSessionTests
     }
 
     [Fact]
+    public void Handle_QuickTapFromOwnWindow_SwitchesToTheAppUsedBeforeIt()
+    {
+        var previous = Win("b");
+        var s = Session(Win("settings", own: true), previous, Win("a"));
+        s.Handle(Fwd);
+
+        Assert.Contains(new WheelEffect.SwitchTo(previous.Handle, false), s.Handle(new WheelEvent.AltUp()));
+    }
+
+    [Fact]
     public void Handle_QuickTapOnMinimizedApp_RequestsRestore()
     {
         var previous = Win("b", minimized: true);
