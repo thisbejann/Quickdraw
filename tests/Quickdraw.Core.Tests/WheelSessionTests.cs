@@ -415,13 +415,13 @@ public class WheelSessionTests
     }
 
     [Fact]
-    public void Handle_PointerMovingFarOutInSameDirection_KeepsSelectionAndLeavesPointer()
+    public void Handle_PointerMovingOutToReachInSameDirection_KeepsSelectionAndLeavesPointer()
     {
         var s = OpenWith(8);
         s.Handle(Pointer.Toward(90));
 
-        Assert.Empty(s.Handle(Pointer.Toward(100, distance: 200)));
-        Assert.Empty(s.Handle(Pointer.Toward(80, distance: 500)));
+        Assert.Empty(s.Handle(Pointer.Toward(100, distance: WheelSession.Reach - 10)));
+        Assert.Empty(s.Handle(Pointer.Toward(80, distance: WheelSession.Reach)));
         Assert.Equal(2, s.State.Selection);
     }
 
@@ -437,27 +437,32 @@ public class WheelSessionTests
     }
 
     [Fact]
-    public void Handle_PointerBeyondReach_StopsAtEachEdgeOnItsOwn()
+    public void Handle_PointerBeyondReach_StopsOnTheRimInTheSameDirection()
     {
         var s = OpenWith(8);
 
-        var effects = s.Handle(Pointer.At(2000, -100));
+        var effects = s.Handle(Pointer.At(0, 2000));
 
-        Assert.Equal([TickEffect, new WheelEffect.MovePointer(new PointerOffset(960, -100))], effects);
+        Assert.Equal([TickEffect, new WheelEffect.MovePointer(new PointerOffset(0, WheelSession.Reach))], effects);
     }
 
-    [Fact]
-    public void Handle_PointerBeyondReach_SelectsByWhereItStopped()
+    [Theory]
+    [InlineData(150)]
+    [InlineData(2000)]
+    public void Handle_SidewaysMoveAfterPushingOut_ChangesSlotHoweverFarThePushWent(double push)
     {
         var s = OpenWith(8);
-        var shortTop = new PointerReach(960, 50, 960, 540);
+        var rim = MovedTo(s, new PointerOffset(0, -push));
 
-        // Unclamped, (200, -400) points at Slot 1. Stopped at the top edge, (200, -50) points at Slot 2.
-        var effects = s.Handle(Pointer.At(200, -400, shortTop));
+        // Moved sideways by 60% of the Reach from the rim, the pointer is 31° clockwise from the top: past Slot 0's edge.
+        MovedTo(s, new PointerOffset(rim.X + WheelSession.Reach * 0.6, rim.Y));
 
-        Assert.Equal(2, s.State.Selection);
-        Assert.Contains(new WheelEffect.MovePointer(new PointerOffset(200, -50)), effects);
+        Assert.Equal(1, s.State.Selection);
     }
+
+    /// <summary>Moves the pointer like the host does: to the offset, then wherever the Wheel puts it back.</summary>
+    static PointerOffset MovedTo(WheelSession s, PointerOffset offset) =>
+        s.Handle(new WheelEvent.PointerMoved(offset)).OfType<WheelEffect.MovePointer>().LastOrDefault()?.Offset ?? offset;
 
     [Fact]
     public void Handle_PointerBackInDeadZone_KeepsSelectionAndAltUpSwitchesToIt()
@@ -573,11 +578,11 @@ public class WheelSessionTests
     }
 
     [Fact]
-    public void Handle_PointerChangingSelectionFarFromHub_OnlyTicks()
+    public void Handle_PointerChangingSelectionOnTheRim_OnlyTicks()
     {
         var s = OpenWith(8);
 
-        Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90, distance: 300)));
+        Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90, distance: WheelSession.Reach)));
     }
 
     [Fact]
