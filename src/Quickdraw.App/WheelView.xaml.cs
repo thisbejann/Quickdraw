@@ -411,6 +411,7 @@ sealed partial class WheelView : Window
         if (!_firstFrameRendered)
             _openSteps.FirstRenderAt = Stopwatch.GetTimestamp();
         _firstFrameRendered = true;
+        ShowThumbnailsWhenOpen(now);
         if (_warmingUp || (_movedX, _movedY) == (0, 0))
             return;
 
@@ -464,9 +465,7 @@ sealed partial class WheelView : Window
         _sleepTimer.Stop();
         _sleepTimer.Start();
         _selection = _deselected = -1;
-        _renderedStrip = null;
-        _stripIcon = null;
-        _stripLayer.Children.Clear();
+        ClearStrip();
         _wedge.Visibility = Visibility.Collapsed;
     }
 

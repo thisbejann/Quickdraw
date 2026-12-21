@@ -33,6 +33,22 @@ struct MonitorInfo
     public uint Flags;
 }
 
+/// <summary>DWM_THUMBNAIL_PROPERTIES.</summary>
+[StructLayout(LayoutKind.Sequential)]
+struct ThumbnailProperties
+{
+    public const uint SetDestination = 0x1;
+    public const uint SetOpacity = 0x4;
+    public const uint SetVisible = 0x8;
+
+    public uint Flags;
+    public NativeRect Destination;
+    public NativeRect Source;
+    public byte Opacity;
+    public int Visible;
+    public int SourceClientAreaOnly;
+}
+
 [StructLayout(LayoutKind.Sequential)]
 struct KeyboardHookData
 {
@@ -401,6 +417,18 @@ static class NativeMethods
 
     [DllImport("dwmapi.dll")]
     internal static extern int DwmSetWindowAttribute(nint hwnd, int attribute, in int value, int size);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmRegisterThumbnail(nint destination, nint source, out nint thumbnail);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmUnregisterThumbnail(nint thumbnail);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmUpdateThumbnailProperties(nint thumbnail, in ThumbnailProperties properties);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmQueryThumbnailSourceSize(nint thumbnail, out NativeSize size);
 
     [DllImport("shell32.dll")]
     internal static extern int SHGetPropertyStoreForWindow(nint hwnd, in Guid iid, out nint store);
