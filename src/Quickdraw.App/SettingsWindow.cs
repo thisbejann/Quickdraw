@@ -17,6 +17,7 @@ sealed class SettingsWindow : Window
         Title = "Quickdraw Settings";
         ResizeMode = ResizeMode.NoResize;
         SizeToContent = SizeToContent.WidthAndHeight;
+        MinWidth = 320;
         ShowInTaskbar = true;
         WindowStartupLocation = WindowStartupLocation.Manual;
 
