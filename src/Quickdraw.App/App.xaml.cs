@@ -110,7 +110,7 @@ public partial class App : Application
             _wheel.FellBackToWindows += _hook.OnFellBackToWindows;
         }
 
-        _toggles =
+        SettingToggle[] toggles =
         [
             new SettingToggle("Enabled", () => _settings.Enabled, enabled =>
             {
@@ -125,12 +125,16 @@ public partial class App : Application
             }),
             new SettingToggle("Start with Windows", StartupEntry.IsOn, StartupEntry.Set),
         ];
-        _tray = new TrayIcon(Shutdown, ShowSettings, [.. _toggles.Select(RefreshingSettings)]);
+        _toggles = [.. toggles.Select(WithWindowRefresh)];
+        _tray = new TrayIcon(Shutdown, ShowSettings, _toggles);
         return true;
     }
 
-    /// <summary>The toggle, with the open Settings window brought up to date after each change.</summary>
-    SettingToggle RefreshingSettings(SettingToggle toggle) =>
+    /// <summary>
+    /// The toggle, with the open Settings window brought up to date after each change, from the tray or the window.
+    /// Reading back shows what is in force: a Run entry that couldn't be written stays unticked.
+    /// </summary>
+    SettingToggle WithWindowRefresh(SettingToggle toggle) =>
         toggle with
         {
             Set = value =>

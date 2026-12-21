@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -57,16 +56,12 @@ sealed class SettingsWindow : Window
             return;
 
         toggle.Set(value);
-        Refresh();
     }
 
     // In physical pixels, because the app is per-monitor DPI aware and the monitors may differ in scale.
     static void CenterOnCursorMonitor(nint hwnd)
     {
-        NativeMethods.GetCursorPos(out var cursor);
-        var monitor = NativeMethods.MonitorFromPoint(cursor, NativeMethods.MonitorDefaultToNearest);
-        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (!NativeMethods.GetMonitorInfo(monitor, ref info) || !NativeMethods.GetWindowRect(hwnd, out var rect))
+        if (!CursorMonitor.TryGet(out _, out _, out var info) || !NativeMethods.GetWindowRect(hwnd, out var rect))
             return;
 
         var work = info.Work;
