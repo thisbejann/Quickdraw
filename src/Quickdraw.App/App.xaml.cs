@@ -23,6 +23,8 @@ public partial class App : Application
     AppSettings _settings = new();
     SingleInstance? _instance;
     TrayIcon? _tray;
+    SettingsWindow? _settingsWindow;
+    IReadOnlyList<SettingToggle> _toggles = [];
     WheelController? _wheel;
     KeyHook? _hook;
     ActivationHook? _activations;
@@ -108,23 +110,49 @@ public partial class App : Application
             _wheel.FellBackToWindows += _hook.OnFellBackToWindows;
         }
 
-        _tray = new TrayIcon(
-            Shutdown,
-            [
-                new TrayToggle("Enabled", () => _settings.Enabled, enabled =>
-                {
-                    if (_hook is not null)
-                        _hook.Enabled = enabled;
-                    SaveSettings(_settings with { Enabled = enabled });
-                }),
-                new TrayToggle("Mute sounds", () => _settings.Muted, muted =>
-                {
-                    sounds.Muted = muted;
-                    SaveSettings(_settings with { Muted = muted });
-                }),
-                new TrayToggle("Start with Windows", StartupEntry.IsOn, StartupEntry.Set),
-            ]);
+        _toggles =
+        [
+            new SettingToggle("Enabled", () => _settings.Enabled, enabled =>
+            {
+                if (_hook is not null)
+                    _hook.Enabled = enabled;
+                SaveSettings(_settings with { Enabled = enabled });
+            }),
+            new SettingToggle("Mute sounds", () => _settings.Muted, muted =>
+            {
+                sounds.Muted = muted;
+                SaveSettings(_settings with { Muted = muted });
+            }),
+            new SettingToggle("Start with Windows", StartupEntry.IsOn, StartupEntry.Set),
+        ];
+        _tray = new TrayIcon(Shutdown, ShowSettings, [.. _toggles.Select(RefreshingSettings)]);
         return true;
+    }
+
+    /// <summary>The toggle, with the open Settings window brought up to date after each change.</summary>
+    SettingToggle RefreshingSettings(SettingToggle toggle) =>
+        toggle with
+        {
+            Set = value =>
+            {
+                toggle.Set(value);
+                _settingsWindow?.Refresh();
+            },
+        };
+
+    void ShowSettings()
+    {
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow(_toggles);
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Show();
+            return;
+        }
+
+        if (_settingsWindow.WindowState == WindowState.Minimized)
+            _settingsWindow.WindowState = WindowState.Normal;
+        _settingsWindow.Activate();
     }
 
     IReadOnlyList<WindowInfo> TakeSnapshot()
@@ -163,6 +191,7 @@ public partial class App : Application
         _hook?.Dispose();
         _activations?.Dispose();
         _wheel?.Close();
+        _settingsWindow?.Close();
         _tray?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);

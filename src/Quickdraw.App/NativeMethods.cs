@@ -234,6 +234,8 @@ static class NativeMethods
     public const nint CurrentProcess = -1;
 
     public const int SwRestore = 9;
+    public const uint SwpNoSize = 0x0001;
+    public const uint SwpNoZOrder = 0x0004;
     public const uint SwpNoActivate = 0x0010;
     public const uint SwpShowWindow = 0x0040;
     public static readonly nint HwndTopmost = -1;
@@ -258,9 +260,11 @@ static class NativeMethods
     public const uint NifIcon = 0x2;
     public const uint NifTip = 0x4;
     public const int WmRButtonUp = 0x0205;
+    public const int WmLButtonDblClk = 0x0203;
     public const int WmTray = 0x8001;
     public const nint IdiApplication = 32512;
     public const uint MfChecked = 0x8;
+    public const uint MfSeparator = 0x800;
     public const uint TpmRightButton = 0x2;
     public const uint TpmReturnCmd = 0x100;
 
@@ -356,6 +360,10 @@ static class NativeMethods
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool SetCursorPos(int x, int y);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetWindowRect(nint hwnd, out NativeRect rect);
 
     [DllImport("user32.dll")]
     internal static extern nint MonitorFromPoint(NativePoint point, uint flags);
