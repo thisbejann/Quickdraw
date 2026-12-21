@@ -1,1 +1,60 @@
 @import 'tailwindcss';
+
+/* Familjen Grotesk, SIL Open Font License: see fonts/OFL.txt */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('./fonts/latin.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Familjen Grotesk', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --color-ink: #0a0c11;
+  --color-panel: #10131a;
+  --color-line: #252b38;
+  --color-text: #e9ecf3;
+  --color-muted: #a3acbd;
+  --color-accent: #6ea3ff;
+  --color-accent-deep: #2a4a86;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: var(--color-ink); }
+  body { font-family: var(--font-sans); color: var(--color-text); background: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--color-accent-deep); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 0.12em 0.55em 0.18em;
+  text-align: center;
+  font: 600 0.82em/1.3 var(--font-sans);
+  color: var(--color-text);
+  background: #171b25;
+  border: 1px solid #323a4b;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* The flick diagram: the dot leaves the Hub toward the selected Slot, then the Slot lights up. */
+@keyframes flick-dot {
+  0%, 12% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  60%, 100% { transform: translate(var(--fx), var(--fy)); opacity: 1; }
+}
+@keyframes flick-slot {
+  0%, 55% { fill-opacity: 0.16; }
+  70%, 100% { fill-opacity: 0.85; }
+}
+.flick-dot { animation: flick-dot 3.6s ease-in-out infinite; }
+.flick-slot { animation: flick-slot 3.6s ease-in-out infinite; }
