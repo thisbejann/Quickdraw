@@ -29,9 +29,20 @@ Both outputs are generated and git-ignored. If anything fails (no release, no as
 
 The pure logic (picking the asset, checking digest and size, formatting) is in `scripts/release-lib.mjs`.
 
+## The page
+
+One dark screen with no scrolling. Everything that isn't the pitch opens in a panel (`src/components/Panel.tsx`).
+
+- **The Wheel** (`Dial.tsx`) follows the app's Blades look (#50): `Blades.tsx` has its geometry and `index.css` its colours. Change them here when they change in the app. `GlassBlades.tsx` draws the glass with three.js, loaded after the page; without WebGL the SVG blades show instead.
+- **The sample apps** in `src/apps.tsx` are made up. Don't use real app icons.
+- **Fonts** are the app's: Archivo and Figtree, bundled under the OFL (`src/fonts/`).
+- **Motion** never follows scrolling, and is off with reduced motion.
+
 ## The Wheel video
 
-`public/media/wheel.png` is the poster. The page plays `public/media/wheel.mp4` when it exists, muted and looping. With reduced motion it does not autoplay and shows the poster with controls.
+`public/media/wheel.png` is the poster. "How it works" plays `public/media/wheel.mp4`, muted and looping. With reduced motion it does not autoplay, and shows the poster until the visitor plays it.
+
+It shows version 1.3.0, from before the Blades look. When Blades ships, record it again and remove the note under it in `Panel.tsx`.
 
 ## Vercel
 
