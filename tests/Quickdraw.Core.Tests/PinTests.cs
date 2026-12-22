@@ -523,6 +523,18 @@ public class PinTests
     }
 
     [Fact]
+    public void Strip_RunningPinWithOneWindow_ShowsOnThePinnedPage()
+    {
+        var window = Win("a");
+        var s = OpenSession([window, Win("b")], Pins("a"));
+        s.Handle(PinnedPage);
+
+        var strip = Assert.IsType<StripView>(s.State.Strip);
+        Assert.True(strip.IsSingle);
+        Assert.Equal(window, strip.Items[0].Window);
+    }
+
+    [Fact]
     public void Strip_PinThatIsNotRunning_Absent()
     {
         var s = OpenSession([Win("b")], Pins("closed"));

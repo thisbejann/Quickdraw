@@ -1097,18 +1097,40 @@ public class WheelSessionTests
             s.Handle(e);
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void Strip_AppWithFewerThanTwoWindows_Absent(int windows)
+    [Fact]
+    public void Strip_PageWithNoApps_Absent()
     {
-        var s = windows == 0 ? OpenWith(0) : OpenStrip(1);
-        if (windows == 1)
-            s.Handle(Fwd);
-        if (windows == 0)
-            ReachShowDelay(s);
+        var s = OpenWith(0);
+        ReachShowDelay(s);
 
+        Assert.True(s.State.IsShown);
         Assert.Null(s.State.Strip);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Strip_OneWindow_ShowsItWithNoHighlight(bool minimized)
+    {
+        var s = OpenStrip(1, minimized ? [0] : []);
+
+        Assert.Equal(("0", null, 0, 0), StripOf(s));
+        var strip = Assert.IsType<StripView>(s.State.Strip);
+        Assert.True(strip.IsSingle);
+        Assert.Equal(minimized, strip.Items[0].IsPlaceholder);
+        Assert.Equal(s.State.SelectedWindow, strip.Items[0].Window);
+    }
+
+    [Fact]
+    public void Strip_OneWindow_CyclingChangesNothing()
+    {
+        var s = OpenStrip(1);
+        var before = s.State;
+
+        Assert.Empty(s.Handle(Older));
+        Assert.Empty(s.Handle(Newer));
+
+        Assert.Equal(before, s.State);
     }
 
     [Theory]
@@ -1191,7 +1213,7 @@ public class WheelSessionTests
         var s = OpenStrip(8);
         Cycle(s, Older, 7);
         s.Handle(Fwd);
-        Assert.Null(s.State.Strip);
+        Assert.Equal(("0", null, 0, 0), StripOf(s));
 
         s.Handle(Fwd);
 
