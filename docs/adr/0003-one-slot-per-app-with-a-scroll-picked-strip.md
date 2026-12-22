@@ -10,5 +10,5 @@ A tester said that picking one of an **App**'s several **Windows** is a blind ex
 
 ## Consequences
 
-- The Strip also shows for an App with one Window, as a single larger preview (since #51). It has no Selection ring, because there is nothing to choose between.
+- The Strip also shows for an App with one Window, as a single larger thumbnail (since #51). It has no Selection ring, because there is nothing to choose between.
 - The user can't click a thumbnail. Clicking can come back later as its own decision.

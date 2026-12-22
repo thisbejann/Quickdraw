@@ -26,7 +26,7 @@ public sealed record StripItem(int WindowIndex, WindowInfo Window, bool IsPlaceh
 /// <summary>The Strip's visible cards, and how many Windows are hidden off each end.</summary>
 public sealed record StripView(IReadOnlyList<StripItem> Items, int HiddenBefore, int HiddenAfter)
 {
-    /// <summary>True when the App has one Window, which gets a larger preview.</summary>
+    /// <summary>True when the App has one Window, which gets a larger card.</summary>
     public bool IsSingle => Items.Count == 1;
 }
 
