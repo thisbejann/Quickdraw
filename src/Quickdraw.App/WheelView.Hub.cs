@@ -16,7 +16,7 @@ sealed partial class WheelView
     const double NameSize = 26.7;
     const double NameLineHeight = 27.8;
 
-    /// <summary>Archivo's capitals, as a share of the font size. Half of it below the center puts them on the center.</summary>
+    /// <summary>Archivo's capitals, as a share of the font size, as tools/make-fonts.py prints it. Half of it below the center puts them on the center.</summary>
     const double NameCapHeight = .686;
 
     const double HubLineSize = 17;
@@ -27,10 +27,11 @@ sealed partial class WheelView
     /// <summary>The fonts packed in the .exe, made by tools/make-fonts.py. Characters they lack come from Segoe UI, then from what Windows falls back to.</summary>
     static readonly FontFamily NameFont = PackedFont("Quickdraw Name");
     static readonly FontFamily TextFont = PackedFont("Quickdraw Text");
-    static readonly Typeface NameTypeface = new(NameFont, FontStyles.Normal, FontWeights.ExtraBold, FontStretches.Normal);
+    static readonly FontWeight NameWeight = FontWeights.ExtraBold;
+    static readonly Typeface NameTypeface = new(NameFont, FontStyles.Normal, NameWeight, FontStretches.Normal);
 
-    readonly TextBlock _name = HubText(NameFont, NameSize, FontWeights.ExtraBold, Brushes.White);
-    readonly TextBlock _nameSecond = HubText(NameFont, NameSize, FontWeights.ExtraBold, Brushes.White);
+    readonly TextBlock _name = HubText(NameFont, NameSize, NameWeight, Brushes.White);
+    readonly TextBlock _nameSecond = HubText(NameFont, NameSize, NameWeight, Brushes.White);
     readonly TextBlock _hubLine = HubText(TextFont, HubLineSize, FontWeights.Medium, Muted);
 
     // The name the two lines above were last split from.
@@ -46,11 +47,11 @@ sealed partial class WheelView
         }
 
         // One line or two, the name's capitals are centered on the Hub as a block. The line below doesn't move it.
-        var first = Center + NameSize * NameCapHeight / 2 - (_nameLines.Count - 1) * NameLineHeight / 2;
-        var last = first + (_nameLines.Count - 1) * NameLineHeight;
-        PlaceOnBaseline(_name, _nameLines[0], first);
-        PlaceOnBaseline(_nameSecond, _nameLines.Count > 1 ? _nameLines[1] : "", last);
-        PlaceOnBaseline(_hubLine, state.HubLine, last + HubLineDrop);
+        var firstBaseline = Center + NameSize * NameCapHeight / 2 - (_nameLines.Count - 1) * NameLineHeight / 2;
+        var lastBaseline = firstBaseline + (_nameLines.Count - 1) * NameLineHeight;
+        PlaceOnBaseline(_name, _nameLines[0], firstBaseline);
+        PlaceOnBaseline(_nameSecond, _nameLines.Count > 1 ? _nameLines[1] : "", lastBaseline);
+        PlaceOnBaseline(_hubLine, state.HubLine, lastBaseline + HubLineDrop);
     }
 
     bool FitsHub(string line) =>

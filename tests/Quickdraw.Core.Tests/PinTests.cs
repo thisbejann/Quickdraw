@@ -336,7 +336,6 @@ public class PinTests
         Assert.Null(s.State.SelectedWindow);
         Assert.Equal("name of x", s.State.HubName);
         Assert.Equal("", s.State.HubLine);
-        
     }
 
     /// <summary>A Wheel whose launch of the closed Pin "x" failed after it closed.</summary>

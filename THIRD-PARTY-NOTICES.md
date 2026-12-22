@@ -1,6 +1,6 @@
 # Third-party notices
 
-`Quickdraw.exe` embeds the libraries below. Each is under the MIT License, quoted in full under its name. The .NET libraries' own third-party notices ship in their NuGet packages as `THIRD-PARTY-NOTICES.TXT`.
+`Quickdraw.exe` embeds the libraries and fonts below. Each library is under the MIT License, quoted in full under its name; the fonts, at the end, are under the SIL Open Font License. The .NET libraries' own third-party notices ship in their NuGet packages as `THIRD-PARTY-NOTICES.TXT`.
 
 ## Vortice.Direct3D11, Vortice.DXGI, Vortice.DirectX 2.4.2 and Vortice.Mathematics 1.4.25
 

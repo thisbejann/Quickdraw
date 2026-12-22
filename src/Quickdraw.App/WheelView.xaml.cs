@@ -40,7 +40,7 @@ sealed partial class WheelView : Window
 
     static readonly Brush Faint = Solid(0xFF, 0x9A, 0x9F, 0xA6);
     static readonly Brush Muted = Solid(0xFF, 0xC3, 0xC7, 0xCD);
-    static readonly Brush OtherPage = Solid(0xFF, 0x6E, 0x73, 0x7A);
+    static readonly Brush OtherPageTab = Solid(0xFF, 0x6E, 0x73, 0x7A);
     static readonly Brush RestingBlade = Solid(0x54, 0xDE, 0xE4, 0xE8);
     static readonly Brush EmptyBlade = Solid(0x24, 0xDE, 0xE4, 0xE8);
     static readonly Brush NearBlack = Solid(0xFF, 0x15, 0x16, 0x16);
@@ -433,7 +433,7 @@ sealed partial class WheelView : Window
             Text = label.ToUpperInvariant(),
             FontSize = 9.5,
             FontWeight = FontWeights.SemiBold,
-            Foreground = current ? Muted : OtherPage,
+            Foreground = current ? Muted : OtherPageTab,
             Background = Brushes.Transparent,
             Padding = new Thickness(6, 4, 6, 4),
         };
