@@ -4,14 +4,10 @@ namespace Quickdraw.Core;
 public readonly record struct PointerOffset(double X, double Y)
 {
     public double Length => Math.Sqrt(X * X + Y * Y);
-}
 
-/// <summary>How far the pointer can go from the Hub: the distances, in device-independent pixels, to the edges of the monitor the Wheel is on.</summary>
-public readonly record struct PointerReach(double Left, double Top, double Right, double Bottom)
-{
-    /// <summary>The offset held inside the reach, each axis on its own.</summary>
-    public PointerOffset Clamp(PointerOffset offset) =>
-        new(Math.Max(-Left, Math.Min(Right, offset.X)), Math.Max(-Top, Math.Min(Bottom, offset.Y)));
+    /// <summary>The offset in the same direction, at most <paramref name="radius"/> from the Hub.</summary>
+    public PointerOffset Within(double radius) =>
+        Length <= radius ? this : new(X * radius / Length, Y * radius / Length);
 }
 
 /// <summary>Input that drives the Wheel.</summary>
@@ -30,8 +26,8 @@ public abstract record WheelEvent
 
     public sealed record AltUp : WheelEvent;
 
-    /// <summary>The pointer moved to Offset. Reach is where it stops, at the edges of the Wheel's monitor.</summary>
-    public sealed record PointerMoved(PointerOffset Offset, PointerReach Reach) : WheelEvent;
+    /// <summary>The pointer moved to Offset.</summary>
+    public sealed record PointerMoved(PointerOffset Offset) : WheelEvent;
 
     public sealed record Click : WheelEvent;
 

@@ -11,6 +11,12 @@ public sealed class WheelSession
     /// <summary>A pointer closer to the Hub than this is over no Slot, so a bump of the mouse as the Wheel opens keeps the Selection.</summary>
     public const double DeadZone = 30;
 
+    /// <summary>
+    /// The pointer stops this far from the Hub, like a gamepad stick at its rim, so moving it sideways the same distance
+    /// changes Slot however far the mouse was pushed.
+    /// </summary>
+    public const double Reach = 100;
+
     /// <summary>Alt+Tab held this long shows the Wheel. Released sooner, it is a Quick tap.</summary>
     public static readonly TimeSpan ShowDelay = TimeSpan.FromMilliseconds(150);
 
@@ -153,13 +159,13 @@ public sealed class WheelSession
                 return LaunchFailed(failed.Pin);
 
             case (Phase.Open open, WheelEvent.PointerMoved moved):
-                var pointer = moved.Reach.Clamp(moved.Offset);
+                var pointer = moved.Offset.Within(Reach);
                 var under = SlotAt(pointer);
                 var selection = under != open.SlotUnderPointer && under >= 0 && under < open.Slots.Count ? under : open.Selection;
                 _phase = open.Select(selection) with { SlotUnderPointer = under };
 
-                WheelEffect[] heldAtEdge = pointer == moved.Offset ? [] : [new WheelEffect.MovePointer(pointer)];
-                return selection == open.Selection ? heldAtEdge : [new WheelEffect.PlaySound(Sound.Tick), .. heldAtEdge];
+                WheelEffect[] heldAtRim = pointer == moved.Offset ? [] : [new WheelEffect.MovePointer(pointer)];
+                return selection == open.Selection ? heldAtRim : [new WheelEffect.PlaySound(Sound.Tick), .. heldAtRim];
 
             default:
                 return [];
