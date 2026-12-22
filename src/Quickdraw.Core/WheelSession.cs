@@ -282,8 +282,8 @@ public sealed class WheelSession
             return -1;
 
         var fromTop = Math.Atan2(offset.Y, offset.X) * 180 / Math.PI + 90;
-        var wedge = 360.0 / SlotCount;
-        var index = (int)Math.Floor((fromTop + wedge / 2) / wedge);
+        var slotAngle = 360.0 / SlotCount;
+        var index = (int)Math.Floor((fromTop + slotAngle / 2) / slotAngle);
         return (index % SlotCount + SlotCount) % SlotCount;
     }
 

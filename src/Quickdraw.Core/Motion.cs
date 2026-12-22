@@ -3,6 +3,8 @@ namespace Quickdraw.Core;
 /// <summary>A CSS-style cubic-bezier timing curve from (0,0) to (1,1).</summary>
 public readonly record struct CubicBezier(double X1, double Y1, double X2, double Y2)
 {
+    public static readonly CubicBezier EaseOut = new(0, 0, .58, 1);
+
     /// <summary>The eased progress for linear progress <paramref name="t"/> in [0, 1].</summary>
     public double Ease(double t)
     {
@@ -27,22 +29,18 @@ public readonly record struct CubicBezier(double X1, double Y1, double X2, doubl
         3 * (1 - u) * (1 - u) * p1 + 6 * (1 - u) * u * (p2 - p1) + 3 * u * u * (1 - p2);
 }
 
-/// <summary>The Selection wedge turning from one angle to a Slot's angle, clockwise from the top, the short way round.</summary>
-public readonly record struct Sweep(double From, double To, TimeSpan Start)
+/// <summary>A Slot's blade fading between its resting look (0) and its selected look (1).</summary>
+public readonly record struct Fade(double From, bool IsSelected, TimeSpan Start)
 {
-    public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(90);
+    public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(100);
 
-    static readonly CubicBezier Curve = new(.2, .8, .2, 1);
+    /// <summary>A blade that already has its look, with nothing left to fade.</summary>
+    public static Fade Settled(bool isSelected) => new(isSelected ? 1 : 0, isSelected, TimeSpan.Zero);
 
-    public static Sweep Toward(double from, int slot, int slotCount, TimeSpan now)
-    {
-        var delta = (slot * 360.0 / slotCount - from) % 360;
-        if (delta > 180)
-            delta -= 360;
-        else if (delta < -180)
-            delta += 360;
-        return new Sweep(from, from + delta, now);
-    }
+    /// <summary>Fades on from the current look, so a blade passed over in a fast sweep never jumps. A blade already heading there keeps its fade.</summary>
+    public Fade Toward(bool isSelected, TimeSpan now) =>
+        isSelected == IsSelected ? this : new Fade(At(now), isSelected, now);
 
-    public double At(TimeSpan now) => From + (To - From) * Curve.Ease((now - Start).DividedBy(Duration));
+    public double At(TimeSpan now) =>
+        From + ((IsSelected ? 1 : 0) - From) * CubicBezier.EaseOut.Ease((now - Start).DividedBy(Duration));
 }

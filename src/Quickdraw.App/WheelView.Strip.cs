@@ -23,8 +23,7 @@ sealed partial class WheelView
     const double StripIconSize = 40;
     const double ThumbnailInset = 3;
 
-    static readonly Brush StripPicture = Solid(0xE6, 0x1A, 0x1D, 0x24);
-    static readonly Brush StripRing = Solid(0xF2, 0x6A, 0xA5, 0xFF);
+    static readonly Brush StripPicture = Solid(0xE6, 0x1B, 0x1E, 0x22);
 
     readonly Canvas _stripLayer = new();
     readonly StripThumbnails _thumbnails = new();
@@ -133,7 +132,7 @@ sealed partial class WheelView
                 Height = picture.Height + RingGap * 2,
                 RadiusX = 9,
                 RadiusY = 9,
-                Stroke = StripRing,
+                Stroke = SelectionEdge,
                 StrokeThickness = 2,
             };
             Place(ring, picture.Left - RingGap, picture.Top - RingGap);

@@ -1,4 +1,4 @@
-# Measures the Wheel on the real desktop: open-to-visible time and frame gaps of the open animation and each wedge sweep.
+# Measures the Wheel on the real desktop: open-to-visible time and frame gaps of the open animation and each Selection fade.
 # Starts the given Quickdraw.exe with QUICKDRAW_PERF=1 and its own data folder, opens the Wheel -Opens times with Alt+Tab, steps Tab -Steps times
 # in each, closes it with Escape (no window switch), then summarizes %LOCALAPPDATA%\Quickdraw\perf.log.
 # -Load N keeps N threads busy at normal priority while it measures, the same way every run, and stops them when the
@@ -71,11 +71,11 @@ $lines = @(Get-Content $log -ErrorAction SilentlyContinue)
 if (-not ($lines -match 'open-to-visible')) { throw "The Wheel never opened, so $log has no timings. Is another Quickdraw holding Alt+Tab?" }
 $lines
 $openTimes = @($lines | Select-String 'open-to-visible ([\d.]+) ms' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
-$sweepGaps = @($lines | Select-String 'sweep: .*max gap ([\d.]+) ms' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
+$fadeGaps = @($lines | Select-String 'fade: .*max gap ([\d.]+) ms' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
 $allGaps = @($lines | Select-String 'gaps \[(.*)\]' | ForEach-Object { $_.Matches[0].Groups[1].Value -split ' ' } | ForEach-Object { [double]$_ } | Sort-Object)
 $frame = $allGaps[[int]($allGaps.Count / 2)]
 $fast = @($openTimes | Where-Object { $_ -le 60 }).Count
-$dropped = @($sweepGaps | Where-Object { $_ -gt $frame * 1.5 }).Count
+$dropped = @($fadeGaps | Where-Object { $_ -gt $frame * 1.5 }).Count
 ''
 "load: $Load busy threads on $([Environment]::ProcessorCount) logical cores"
 "open-to-visible over $($openTimes.Count) opens: p50 $(Get-Percentile $openTimes 50), p95 $(Get-Percentile $openTimes 95), max $(Get-Percentile $openTimes 100) ms; within 60 ms: $fast ($([Math]::Round(100 * $fast / [Math]::Max(1, $openTimes.Count)))%)"
@@ -84,7 +84,7 @@ foreach ($name in 'snapshot', 'tick', 'build', 'capture', 'render', 'first frame
     $times = @($lines | Select-String $pattern | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
     "  ${name}: p50 $(Get-Percentile $times 50), p95 $(Get-Percentile $times 95), max $(Get-Percentile $times 100) ms"
 }
-"wedge sweeps: $($sweepGaps.Count), with a gap over 1.5 frames (frame $frame ms): $dropped ($([Math]::Round(100 * $dropped / [Math]::Max(1, $sweepGaps.Count)))%)"
+"Selection fades: $($fadeGaps.Count), with a gap over 1.5 frames (frame $frame ms): $dropped ($([Math]::Round(100 * $dropped / [Math]::Max(1, $fadeGaps.Count)))%)"
 $openGaps = @($lines | Select-String ' open: .*max gap ([\d.]+) ms' | ForEach-Object { [double]$_.Matches[0].Groups[1].Value })
 $openDropped = @($openGaps | Where-Object { $_ -gt $frame * 1.5 }).Count
 "open animations: $($openGaps.Count), with a gap over 1.5 frames: $openDropped ($([Math]::Round(100 * $openDropped / [Math]::Max(1, $openGaps.Count)))%)"

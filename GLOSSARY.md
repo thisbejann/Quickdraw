@@ -11,8 +11,8 @@ The radial overlay that opens on Alt+Tab, showing one **Slot** per **App** over 
 _Avoid_: switcher, menu, overlay
 
 **Slot**:
-One wedge of the **Wheel**. It holds a single **App**, or nothing.
-_Avoid_: segment, tile, item
+One of the eight places around the **Wheel**, drawn as a curved blade. It holds a single **App**, or nothing.
+_Avoid_: wedge, segment, tile, item
 
 **App**:
 A program with at least one switchable **Window**, such as Edge or Terminal. All of an App's Windows share one **Slot**.
@@ -23,7 +23,7 @@ A top-level window that Windows' own Alt+Tab would list. An **App** has one or m
 _Avoid_: view, instance
 
 **Hub**:
-The middle of the **Wheel**. The pointer rests there when the Wheel opens, and a **Flick** starts from it.
+The open middle of the **Wheel**. The pointer rests there when the Wheel opens, and a **Flick** starts from it.
 _Avoid_: center, origin
 
 **Selection**:
@@ -65,10 +65,6 @@ _Avoid_: hold time, threshold
 **Shell overlay**:
 A Windows panel that sits above every app window, so the **Wheel** can't draw over it: Start, Search, Notification Center or Quick Settings. Alt+Tab closes it before the Wheel opens.
 _Avoid_: flyout, popup, Start menu (when any of them is meant)
-
-**Theme**:
-A complete visual style for the **Wheel**, with its own shapes, colours, type and sounds, such as Disc (the default) or Heist HUD. Changing Theme changes how the Wheel looks and sounds, never how it behaves.
-_Avoid_: skin, style, look
 
 **Backdrop**:
 The grayed, blurred and dimmed picture of the screen behind the open **Wheel**.
