@@ -26,7 +26,7 @@ sealed partial class WheelView
         {
             var outline = BladeOutline(slotAngle);
             Resting = new Path { Data = outline };
-            Selected = new Path { Data = outline, Fill = SelectedBlade, Stroke = SelectionEdge, StrokeThickness = 2 };
+            Selected = new Path { Data = outline, Fill = NearBlack, Stroke = SelectionEdge, StrokeThickness = 2 };
         }
 
         public Path Resting { get; }
@@ -52,8 +52,8 @@ sealed partial class WheelView
         var side = new Size(BladeSideRadius, BladeSideRadius);
         var start = At(InnerRadius, middle - InnerHalfAngle - BladeTwist);
         var figure = new PathFigure { StartPoint = start, IsClosed = true };
-        void ArcTo(double radius, double degrees, Size size, SweepDirection direction) =>
-            figure.Segments.Add(new ArcSegment(At(radius, degrees), size, 0, false, direction, true));
+        void ArcTo(double radius, double degrees, Size curve, SweepDirection direction) =>
+            figure.Segments.Add(new ArcSegment(At(radius, degrees), curve, 0, false, direction, true));
 
         ArcTo(OuterRadius, middle - OuterHalfAngle + BladeTwist, side, SweepDirection.Clockwise);
         ArcTo(OuterRadius, middle + OuterHalfAngle + BladeTwist, new Size(OuterRadius, OuterRadius), SweepDirection.Clockwise);

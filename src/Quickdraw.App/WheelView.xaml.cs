@@ -35,16 +35,15 @@ sealed partial class WheelView : Window
     const double SlotAngle = 360.0 / WheelSession.SlotCount;
 
     static readonly TimeSpan OpenDuration = TimeSpan.FromMilliseconds(120);
-    static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(110);
+    static readonly TimeSpan OpenFadeDuration = TimeSpan.FromMilliseconds(110);
     static readonly TimeSpan SleepDelay = TimeSpan.FromSeconds(2);
     static readonly CubicBezier OpenCurve = new(.2, .9, .25, 1.15);
-    static readonly CubicBezier EaseOut = new(0, 0, .58, 1);
 
     static readonly Brush Faint = Solid(0xFF, 0x9A, 0x9F, 0xA6);
     static readonly Brush Muted = Solid(0xFF, 0xC3, 0xC7, 0xCD);
     static readonly Brush RestingBlade = Solid(0x54, 0xDE, 0xE4, 0xE8);
     static readonly Brush EmptyBlade = Solid(0x24, 0xDE, 0xE4, 0xE8);
-    static readonly Brush SelectedBlade = Solid(0xFF, 0x15, 0x16, 0x16);
+    static readonly Brush NearBlack = Solid(0xFF, 0x15, 0x16, 0x16);
     static readonly Brush SelectionEdge = Solid(0xFF, 0xBC, 0xBD, 0xBE);
     static readonly Brush PinMark = Solid(0xFF, 0xDE, 0xE1, 0xE4);
 
@@ -384,8 +383,8 @@ sealed partial class WheelView : Window
         var open = now - _openedAt;
         var scale = ClosedScale + (1 - ClosedScale) * OpenCurve.Ease(open.DividedBy(OpenDuration));
         WheelScale.ScaleX = WheelScale.ScaleY = scale;
-        Wheel.Opacity = EaseOut.Ease(open.DividedBy(FadeDuration));
-        DimmedBackdrop.Opacity = EaseOut.Ease(open.DividedBy(OpenDuration));
+        Wheel.Opacity = CubicBezier.EaseOut.Ease(open.DividedBy(OpenFadeDuration));
+        DimmedBackdrop.Opacity = CubicBezier.EaseOut.Ease(open.DividedBy(OpenDuration));
         foreach (var blade in _blades)
             blade.Draw(now);
 
@@ -484,7 +483,7 @@ sealed partial class WheelView : Window
                 Width = PinMarkSize,
                 Height = PinMarkSize,
                 Fill = PinMark,
-                Stroke = SelectedBlade,
+                Stroke = NearBlack,
                 StrokeThickness = 1.5,
             };
             Canvas.SetLeft(mark, IconSize - PinMarkSize * .7);
