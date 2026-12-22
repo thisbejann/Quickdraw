@@ -365,7 +365,7 @@ public class WheelSessionTests
         var s = OpenWith(8);
         s.Handle(Pointer.Toward(180));
 
-        s.Handle(Pointer.Toward(degrees));
+        s.Handle(Pointer.Between((180, 60), (degrees, 60)));
 
         Assert.Equal(slot, s.State.Selection);
     }
@@ -415,13 +415,13 @@ public class WheelSessionTests
     }
 
     [Fact]
-    public void Handle_PointerMovingOutToReachInSameDirection_KeepsSelectionAndLeavesPointer()
+    public void Handle_PointerMovingOutToReachInSameDirection_KeepsSelection()
     {
         var s = OpenWith(8);
         s.Handle(Pointer.Toward(90));
 
-        Assert.Empty(s.Handle(Pointer.Toward(100, distance: WheelSession.Reach - 10)));
-        Assert.Empty(s.Handle(Pointer.Toward(80, distance: WheelSession.Reach)));
+        Assert.Empty(s.Handle(Pointer.Between((90, 60), (100, WheelSession.Reach - 10))));
+        Assert.Empty(s.Handle(Pointer.Between((100, WheelSession.Reach - 10), (80, WheelSession.Reach))));
         Assert.Equal(2, s.State.Selection);
     }
 
@@ -429,9 +429,9 @@ public class WheelSessionTests
     public void Handle_SidewaysNudgeFarFromHub_KeepsSelection()
     {
         var s = OpenWith(8);
-        s.Handle(Pointer.At(400, 0));
+        s.Handle(Pointer.Move(400, 0));
 
-        s.Handle(Pointer.At(400, 24));
+        s.Handle(Pointer.Move(0, 24));
 
         Assert.Equal(2, s.State.Selection);
     }
@@ -441,9 +441,11 @@ public class WheelSessionTests
     {
         var s = OpenWith(8);
 
-        var effects = s.Handle(Pointer.At(0, 2000));
+        Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90, distance: 2000)));
 
-        Assert.Equal([TickEffect, new WheelEffect.MovePointer(new PointerOffset(0, WheelSession.Reach))], effects);
+        // Back from the rim by a little more than the Reach and the middle circle, the pointer is just past the Hub on the other side.
+        s.Handle(Pointer.Move(-(WheelSession.Reach + WheelSession.DeadZone + 1), 0));
+        Assert.Equal(6, s.State.Selection);
     }
 
     [Theory]
@@ -452,17 +454,13 @@ public class WheelSessionTests
     public void Handle_SidewaysMoveAfterPushingOut_ChangesSlotHoweverFarThePushWent(double push)
     {
         var s = OpenWith(8);
-        var rim = MovedTo(s, new PointerOffset(0, -push));
+        s.Handle(Pointer.Move(0, -push));
 
         // Moved sideways by 60% of the Reach from the rim, the pointer is 31° clockwise from the top: past Slot 0's edge.
-        MovedTo(s, new PointerOffset(rim.X + WheelSession.Reach * 0.6, rim.Y));
+        s.Handle(Pointer.Move(WheelSession.Reach * 0.6, 0));
 
         Assert.Equal(1, s.State.Selection);
     }
-
-    /// <summary>Moves the pointer like the host does: to the offset, then wherever the Wheel puts it back.</summary>
-    static PointerOffset MovedTo(WheelSession s, PointerOffset offset) =>
-        s.Handle(new WheelEvent.PointerMoved(offset)).OfType<WheelEffect.MovePointer>().LastOrDefault()?.Offset ?? offset;
 
     [Fact]
     public void Handle_PointerBackInDeadZone_KeepsSelectionAndAltUpSwitchesToIt()
@@ -473,7 +471,8 @@ public class WheelSessionTests
         ReachShowDelay(s);
         s.Handle(Pointer.Toward(180, distance: 400));
 
-        Assert.Empty(s.Handle(Pointer.Toward(0, distance: WheelSession.DeadZone - 1)));
+        // The first movement stopped on the rim, so this one starts there.
+        Assert.Empty(s.Handle(Pointer.Between((180, WheelSession.Reach), (0, WheelSession.DeadZone - 1))));
         Assert.Equal(4, s.State.Selection);
         Assert.Contains(new WheelEffect.SwitchTo(target.Handle, false), s.Handle(new WheelEvent.AltUp()));
     }
@@ -483,7 +482,7 @@ public class WheelSessionTests
     {
         var s = Session(Win("a"));
 
-        Assert.Empty(s.Handle(Pointer.At(300, 0)));
+        Assert.Empty(s.Handle(Pointer.Move(300, 0)));
         Assert.False(s.State.IsShown);
     }
 
@@ -493,10 +492,12 @@ public class WheelSessionTests
         var s = OpenWith(8);
         s.Handle(Pointer.Toward(90));
 
-        Assert.Contains(new WheelEffect.MovePointer(new PointerOffset(0, 0)), s.Handle(Fwd));
-        s.Handle(Pointer.Toward(90, distance: WheelSession.DeadZone - 1));
+        s.Handle(Fwd);
 
-        Assert.Equal(3, s.State.Selection);
+        // Just out of the middle circle from the Hub. Added to where the Flick ended, it would point elsewhere.
+        s.Handle(Pointer.Toward(0, distance: WheelSession.DeadZone + 1));
+
+        Assert.Equal(0, s.State.Selection);
     }
 
     [Fact]
@@ -573,8 +574,8 @@ public class WheelSessionTests
         var s = OpenWith(8);
         s.Handle(Pointer.Toward(90));
 
-        Assert.Empty(s.Handle(Pointer.Toward(95)));
-        Assert.Empty(s.Handle(Pointer.Toward(90, distance: WheelSession.DeadZone - 1)));
+        Assert.Empty(s.Handle(Pointer.Between((90, 60), (95, 60))));
+        Assert.Empty(s.Handle(Pointer.Between((95, 60), (90, WheelSession.DeadZone - 1))));
     }
 
     [Fact]
@@ -833,7 +834,7 @@ public class WheelSessionTests
         s.Handle(Pointer.Toward(45));
         s.Handle(Older);
 
-        s.Handle(Pointer.Toward(50));
+        s.Handle(Pointer.Between((45, 60), (50, 60)));
 
         Assert.Equal(b[1], s.State.SelectedWindow);
     }
@@ -982,9 +983,14 @@ public class WheelSessionTests
     [Fact]
     public void Handle_PageChange_PlaysTickAndPutsPointerBackOnHub()
     {
-        var effects = OpenWith(9).Handle(NextPage);
+        var s = OpenWith(17);
+        s.Handle(Pointer.Toward(90));
 
-        Assert.Equal([TickEffect, new WheelEffect.MovePointer(new PointerOffset(0, 0))], effects);
+        Assert.Equal([TickEffect], s.Handle(NextPage));
+
+        // Just out of the middle circle from the Hub. Added to where the Flick ended, it would point elsewhere.
+        s.Handle(Pointer.Toward(180, distance: WheelSession.DeadZone + 1));
+        Assert.Equal(4, s.State.Selection);
     }
 
     [Fact]
@@ -993,7 +999,6 @@ public class WheelSessionTests
         var s = OpenWith(17);
         s.Handle(Pointer.Toward(180));
         s.Handle(NextPage);
-        s.Handle(Pointer.At(0, 0));
 
         s.Handle(Pointer.Toward(180));
 

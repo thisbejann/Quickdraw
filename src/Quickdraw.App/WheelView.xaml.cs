@@ -74,9 +74,6 @@ sealed partial class WheelView : Window
 
     NativePoint _hub;
 
-    /// <summary>The pointer the Wheel reports. The real cursor stays on the Hub, and only its movement counts.</summary>
-    PointerOffset _pointer;
-
     /// <summary>Mouse movement in physical pixels since the last frame.</summary>
     int _movedX, _movedY;
     NativePoint _pointerBeforeOpen;
@@ -299,7 +296,7 @@ sealed partial class WheelView : Window
         _pointerBeforeOpen = cursor;
         _hub = new NativePoint { X = x + cx / 2, Y = y + cy / 2 };
         NativeMethods.SetCursorPos(_hub.X, _hub.Y);
-        (_pointer, _movedX, _movedY) = (default, 0, 0);
+        (_movedX, _movedY) = (0, 0);
         _mouseHook.Start();
     }
 
@@ -315,8 +312,6 @@ sealed partial class WheelView : Window
         // Windows applies the move a moment later and drops it if an elevated App takes the foreground first.
         Thread.Sleep(15);
     }
-
-    public void MovePointer(PointerOffset offset) => _pointer = offset;
 
     void OnRendering(object? sender, EventArgs e)
     {
@@ -350,9 +345,9 @@ sealed partial class WheelView : Window
         if (_warmingUp || (_movedX, _movedY) == (0, 0))
             return;
 
-        _pointer = new PointerOffset(_pointer.X + _movedX / _scale, _pointer.Y + _movedY / _scale);
+        var movement = new PointerOffset(_movedX / _scale, _movedY / _scale);
         (_movedX, _movedY) = (0, 0);
-        PointerMoved?.Invoke(_pointer);
+        PointerMoved?.Invoke(movement);
     }
 
     void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)

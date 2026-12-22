@@ -1,9 +1,11 @@
 namespace Quickdraw.Core;
 
-/// <summary>Where the pointer is relative to the Hub: the mouse movement added up since it was last put somewhere, in device-independent pixels with y pointing down. The real cursor stays hidden on the Hub.</summary>
+/// <summary>A pointer position relative to the Hub, or a movement of it, in device-independent pixels with y pointing down.</summary>
 public readonly record struct PointerOffset(double X, double Y)
 {
     public double Length => Math.Sqrt(X * X + Y * Y);
+
+    public PointerOffset Add(PointerOffset movement) => new(X + movement.X, Y + movement.Y);
 
     /// <summary>The offset in the same direction, at most <paramref name="radius"/> from the Hub.</summary>
     public PointerOffset Within(double radius) =>
@@ -26,8 +28,8 @@ public abstract record WheelEvent
 
     public sealed record AltUp : WheelEvent;
 
-    /// <summary>The pointer moved to Offset.</summary>
-    public sealed record PointerMoved(PointerOffset Offset) : WheelEvent;
+    /// <summary>The mouse moved this far since the last one. The real cursor stays hidden on the Hub, and only its movement counts.</summary>
+    public sealed record PointerMoved(PointerOffset Movement) : WheelEvent;
 
     public sealed record Click : WheelEvent;
 
@@ -68,9 +70,6 @@ public abstract record WheelEffect
 
     /// <summary>Save the Pins.</summary>
     public sealed record PinsChanged(IReadOnlyList<Pin> Pins) : WheelEffect;
-
-    /// <summary>Put the pointer at this offset from the Hub.</summary>
-    public sealed record MovePointer(PointerOffset Offset) : WheelEffect;
 
     /// <summary>Play this sound without waiting for it.</summary>
     public sealed record PlaySound(Sound Sound) : WheelEffect;

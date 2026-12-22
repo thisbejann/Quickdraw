@@ -34,7 +34,7 @@ sealed class WheelController
         _pins = pins;
         _session = NewSession();
         _view.CreateHandle();
-        _view.PointerMoved += offset => TryDispatch(new WheelEvent.PointerMoved(offset));
+        _view.PointerMoved += movement => TryDispatch(new WheelEvent.PointerMoved(movement));
         _view.Clicked += () => TryDispatch(new WheelEvent.Click());
         _view.RightClicked += () => TryDispatch(new WheelEvent.RightClick());
         _view.Scrolled += OnCycleWindow;
@@ -175,9 +175,6 @@ sealed class WheelController
                 case WheelEffect.PinsChanged c:
                     _pins = c.Pins;
                     PinsChanged?.Invoke(c.Pins);
-                    break;
-                case WheelEffect.MovePointer m:
-                    _view.MovePointer(m.Offset);
                     break;
                 case WheelEffect.PlaySound p:
                     _sounds.Play(p.Sound);
