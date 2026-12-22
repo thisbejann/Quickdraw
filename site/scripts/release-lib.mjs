@@ -18,9 +18,11 @@ export function pickAsset(release) {
   return asset;
 }
 
-/** Throws unless the SHA256 we computed equals the digest GitHub reports. A missing digest is allowed. */
+/** Throws unless the SHA256 we computed equals the digest GitHub reports. A missing digest fails too: the page promises a checked file. */
 export function checkDigest(asset, sha256) {
-  if (asset.digest == null || asset.digest === '') return { checked: false };
+  if (asset.digest == null || asset.digest === '') {
+    throw new ReleaseError(`GitHub gave no digest for ${ASSET_NAME}, so the download cannot be checked.`);
+  }
   const match = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest);
   if (!match) throw new ReleaseError(`GitHub reported a digest we can't read: "${asset.digest}".`);
   if (match[1].toLowerCase() !== sha256.toLowerCase()) {
@@ -28,7 +30,6 @@ export function checkDigest(asset, sha256) {
       `SHA256 mismatch for ${ASSET_NAME}: downloaded file is ${sha256}, GitHub says ${match[1].toLowerCase()}.`,
     );
   }
-  return { checked: true };
 }
 
 /** Throws unless the downloaded byte count equals the size GitHub reports. */
@@ -39,7 +40,7 @@ export function checkSize(asset, bytes) {
 }
 
 /** The data the page shows, written to src/release.json. */
-export function buildReleaseInfo(release, asset, sha256, bytes) {
+export function buildReleaseInfo(release, sha256, bytes) {
   return {
     tag: release.tag_name,
     version: String(release.tag_name).replace(/^v/i, ''),
@@ -52,7 +53,7 @@ export function buildReleaseInfo(release, asset, sha256, bytes) {
 
 export function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1000 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 

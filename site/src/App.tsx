@@ -195,7 +195,7 @@ export default function App() {
                   The .exe isn't signed yet. If you see "Windows protected your PC", choose <strong className="font-medium text-text">More info</strong>, then <strong className="font-medium text-text">Run anyway</strong>.
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
-                  <strong className="font-medium text-text">Smart App Control may block Quickdraw outright</strong>, and then there is no Run anyway.
+                  <strong className="font-medium text-text">Smart App Control may block Quickdraw outright</strong>, because the .exe isn't signed yet, and then there is no Run anyway.
                   You can see whether it's on in Windows Security → App &amp; browser control → Smart App Control settings. Whether to change it is up to you.
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted">

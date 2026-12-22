@@ -19,12 +19,13 @@ npm test          # node:test tests for the release logic
 3. computes the SHA256 and checks it, and the size, against what GitHub reports;
 4. writes `src/release.json` (version, date, SHA256, size, release page) that the page shows.
 
-Both outputs are generated and git-ignored. If anything fails (no release, no asset, download error, digest mismatch), it prints why, deletes any half-made output and exits 1, so no page ships without a checked download. `npm run dev` reuses an existing download.
+Both outputs are generated and git-ignored. If anything fails (no release, no asset, no digest from GitHub, download error, digest mismatch), it prints why, deletes any half-made output and exits 1, so no page ships without a checked download. `npm run dev` reuses an existing download.
 
 | Variable | Use |
 | --- | --- |
 | `GITHUB_TOKEN` | Optional. Sent as a Bearer token to avoid the 60 requests an hour limit. The build works without it. |
 | `QUICKDRAW_RELEASE_API` | Optional. Replaces `https://api.github.com`, for tests and to see the failure path. |
+| `QUICKDRAW_SITE_ROOT` | Optional. Where the script writes `public/` and `src/release.json`; the tests point it at a temp folder. |
 
 The pure logic (picking the asset, checking digest and size, formatting) is in `scripts/release-lib.mjs`.
 

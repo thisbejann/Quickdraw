@@ -69,3 +69,7 @@ dotnet_diagnostic.CA1707.severity = none
 [src/Quickdraw.App/App.xaml.cs]
 # WPF never disposes Application; OnExit releases the handles it owns.
 dotnet_diagnostic.CA1001.severity = none
+
+# The website under site/ keeps the Vite and React convention of 2 spaces; the 4-space rule above is for the C# code.
+[site/**]
+indent_size = 2

@@ -7,32 +7,33 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ASSET_NAME, ReleaseError, buildReleaseInfo, checkDigest, checkSize, pickAsset } from './release-lib.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// QUICKDRAW_SITE_ROOT lets the tests write somewhere other than the real public/ and src/.
+const root = process.env.QUICKDRAW_SITE_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..');
 const exePath = join(root, 'public', ASSET_NAME);
 const infoPath = join(root, 'src', 'release.json');
 const api = (process.env.QUICKDRAW_RELEASE_API ?? 'https://api.github.com').replace(/\/+$/, '');
 const token = process.env.GITHUB_TOKEN;
 const repo = 'thisbejann/Quickdraw';
 
-function headers(accept) {
+// The token goes only to the release API. The file download needs none, and it must not reach other hosts.
+function headers(accept, withToken) {
   const h = { Accept: accept, 'User-Agent': 'quickdraw-site-build' };
-  if (token) h.Authorization = `Bearer ${token}`;
+  if (withToken && token) h.Authorization = `Bearer ${token}`;
   return h;
 }
 
 async function fail(message) {
   // A stale or unchecked download must never be deployable.
-  await rm(exePath, { force: true });
-  await rm(infoPath, { force: true });
+  for (const path of [exePath, `${exePath}.part`, infoPath, `${infoPath}.part`]) await rm(path, { force: true });
   console.error(`\nfetch-release: FAILED\n  ${message}\n`);
   console.error('The site was not built, so no page can ship without a checked download.');
   process.exit(1);
 }
 
-async function get(url, accept) {
+async function get(url, accept, withToken = false) {
   let res;
   try {
-    res = await fetch(url, { headers: headers(accept), redirect: 'follow' });
+    res = await fetch(url, { headers: headers(accept, withToken), redirect: 'follow' });
   } catch (e) {
     throw new ReleaseError(`Could not reach ${url}: ${e.cause?.code ?? e.message}`);
   }
@@ -53,27 +54,25 @@ async function main() {
   }
 
   console.log(`fetch-release: asking ${api} for the latest ${repo} release${token ? ' (with token)' : ''}...`);
-  const release = await (await get(`${api}/repos/${repo}/releases/latest`, 'application/vnd.github+json')).json();
+  const release = await (await get(`${api}/repos/${repo}/releases/latest`, 'application/vnd.github+json', true)).json();
   const asset = pickAsset(release);
 
   console.log(`fetch-release: downloading ${ASSET_NAME} from ${release.tag_name}...`);
-  // The asset's API url with octet-stream redirects to the file; browser_download_url works unauthenticated too.
   const bytes = Buffer.from(await (await get(asset.browser_download_url, 'application/octet-stream')).arrayBuffer());
   if (bytes.length === 0) throw new ReleaseError(`The downloaded ${ASSET_NAME} is empty.`);
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   checkSize(asset, bytes.length);
-  const { checked } = checkDigest(asset, sha256);
+  checkDigest(asset, sha256);
 
   await mkdir(dirname(exePath), { recursive: true });
   await mkdir(dirname(infoPath), { recursive: true });
-  const tmp = `${exePath}.part`;
-  await writeFile(tmp, bytes);
-  await rename(tmp, exePath);
-  await writeFile(infoPath, `${JSON.stringify(buildReleaseInfo(release, asset, sha256, bytes.length), null, 2)}\n`);
-  console.log(
-    `fetch-release: ok. ${release.tag_name}, ${bytes.length} bytes, sha256 ${sha256}` +
-      (checked ? ' (matches GitHub digest)' : ' (GitHub gave no digest; not cross-checked)'),
-  );
+  const exeTmp = `${exePath}.part`;
+  await writeFile(exeTmp, bytes);
+  await rename(exeTmp, exePath);
+  const infoTmp = `${infoPath}.part`;
+  await writeFile(infoTmp, `${JSON.stringify(buildReleaseInfo(release, sha256, bytes.length), null, 2)}\n`);
+  await rename(infoTmp, infoPath);
+  console.log(`fetch-release: ok. ${release.tag_name}, ${bytes.length} bytes, sha256 ${sha256} (matches GitHub digest)`);
 }
 
 try {

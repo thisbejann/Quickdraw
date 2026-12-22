@@ -26,7 +26,7 @@ test('rejects an empty API answer', () => {
   assert.throws(() => pickAsset(null), ReleaseError);
 });
 test('accepts a matching digest, case-insensitively', () => {
-  assert.deepEqual(checkDigest({ digest: `sha256:${sha.toUpperCase()}` }, sha), { checked: true });
+  checkDigest({ digest: `sha256:${sha.toUpperCase()}` }, sha);
 });
 test('rejects a digest mismatch and names both hashes', () => {
   assert.throws(() => checkDigest({ digest: `sha256:${sha}` }, 'b'.repeat(64)), /mismatch.*b{64}.*a{64}/);
@@ -34,15 +34,15 @@ test('rejects a digest mismatch and names both hashes', () => {
 test('rejects a digest it cannot read', () => {
   assert.throws(() => checkDigest({ digest: 'md5:abc' }, sha), /can't read/);
 });
-test('allows a missing digest but says it was not checked', () => {
-  assert.deepEqual(checkDigest({}, sha), { checked: false });
+test('rejects a missing digest', () => {
+  assert.throws(() => checkDigest({}, sha), /no digest/);
 });
 test('rejects a size mismatch', () => {
   assert.throws(() => checkSize({ size: 10 }, 9), /Size mismatch/);
   assert.doesNotThrow(() => checkSize({ size: 10 }, 10));
 });
 test('release info carries version, date, hash, size and page', () => {
-  assert.deepEqual(buildReleaseInfo(release(), exe, sha.toUpperCase(), 10), {
+  assert.deepEqual(buildReleaseInfo(release(), sha.toUpperCase(), 10), {
     tag: 'v1.3.0', version: '1.3.0', publishedAt: '2026-12-21T19:50:18Z', sha256: sha, size: 10,
     url: 'https://github.com/thisbejann/Quickdraw/releases/tag/v1.3.0',
   });

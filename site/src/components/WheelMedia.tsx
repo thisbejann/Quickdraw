@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const ALT =
   'The Quickdraw Wheel open over a dimmed screen: eight Slots around a Hub that names the selected App, Calculator, whose Slot is lit blue.';
@@ -19,9 +19,20 @@ function useReducedMotion() {
 /** The recording of the real Wheel. With reduced motion it does not autoplay; the poster shows until the visitor plays it. */
 export default function WheelMedia() {
   const reduced = useReducedMotion();
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(true);
+  const toggle = () => {
+    const el = video.current;
+    if (!el) return;
+    if (el.paused) void el.play();
+    else el.pause();
+  };
   return (
-    <figure className="m-0">
+    <figure className="relative m-0">
       <video
+        ref={video}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
         key={reduced ? 'still' : 'loop'}
         className="block aspect-[16/15] w-full rounded-2xl border border-line bg-black object-cover"
         poster="/media/wheel.png"
@@ -36,6 +47,15 @@ export default function WheelMedia() {
         <source src="/media/wheel.mp4" type="video/mp4" />
         {ALT}
       </video>
+      {!reduced && (
+        <button
+          type="button"
+          onClick={toggle}
+          className="absolute right-3 top-3 rounded-md border border-line bg-ink/80 px-3 py-1.5 text-sm text-text hover:border-accent"
+        >
+          {playing ? 'Pause recording' : 'Play recording'}
+        </button>
+      )}
       <figcaption className="mt-3 text-sm text-muted">The Wheel with Calculator selected, from the running app.</figcaption>
     </figure>
   );
