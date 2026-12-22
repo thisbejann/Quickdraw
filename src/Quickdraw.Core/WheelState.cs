@@ -20,11 +20,15 @@ public enum PageKind
 /// <summary>One set of Slots, and the Label its tab shows in the Hub. EmptyText takes the App name's place when no Slot holds an App.</summary>
 public sealed record WheelPage(PageKind Kind, string Label, string EmptyText, IReadOnlyList<AppSlot> Slots);
 
-/// <summary>One card of the Strip: the Window at WindowIndex in the Slot, a placeholder when it is minimized (it has no picture).</summary>
+/// <summary>One card of the Strip: the Window at WindowIndex in the Slot, a placeholder when it is minimized (it has no picture). The Selection highlights one card, except when the App has a single Window: there is nothing to choose between.</summary>
 public sealed record StripItem(int WindowIndex, WindowInfo Window, bool IsPlaceholder, bool IsHighlighted);
 
 /// <summary>The Strip's visible cards, and how many Windows are hidden off each end.</summary>
-public sealed record StripView(IReadOnlyList<StripItem> Items, int HiddenBefore, int HiddenAfter);
+public sealed record StripView(IReadOnlyList<StripItem> Items, int HiddenBefore, int HiddenAfter)
+{
+    /// <summary>True when the App has one Window, which gets a larger preview.</summary>
+    public bool IsSingle => Items.Count == 1;
+}
 
 /// <summary>What the Wheel shows. Selection is -1 when the Wheel is hidden or its Page has no Apps; WindowIndex indexes the selected Slot's Windows. Pages is empty while the Wheel is hidden. Notice is a message about the last action, until the Selection, Page or Pins change.</summary>
 public sealed record WheelState(
@@ -48,19 +52,19 @@ public sealed record WheelState(
 
     public WindowInfo? SelectedWindow => SelectedSlot is { Windows.Count: > 0 } slot ? slot.Windows[WindowIndex] : null;
 
-    /// <summary>The selected App's Windows as cards. Null unless the Wheel is shown and the selected Slot has two or more Windows.</summary>
+    /// <summary>The selected App's Windows as cards. Null unless the Wheel is shown and the selected Slot has a Window.</summary>
     public StripView? Strip
     {
         get
         {
-            if (SelectedSlot is not { Windows.Count: > 1 } slot)
+            if (SelectedSlot is not { Windows.Count: > 0 } slot)
                 return null;
 
             var count = slot.Windows.Count;
             var shown = Math.Min(StripCapacity, count);
             var start = Compat.Clamp(StripStart, 0, count - shown);
             var items = Enumerable.Range(start, shown)
-                .Select(i => new StripItem(i, slot.Windows[i], slot.Windows[i].Minimized, i == WindowIndex))
+                .Select(i => new StripItem(i, slot.Windows[i], slot.Windows[i].Minimized, count > 1 && i == WindowIndex))
                 .ToList();
             return new StripView(items, start, count - start - shown);
         }
