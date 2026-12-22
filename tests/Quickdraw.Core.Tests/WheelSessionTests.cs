@@ -443,8 +443,10 @@ public class WheelSessionTests
 
         Assert.Equal([TickEffect], s.Handle(Pointer.Toward(90, distance: 2000)));
 
-        // Back from the rim by a little more than the Reach and the middle circle, the pointer is just past the Hub on the other side.
-        s.Handle(Pointer.Move(-(WheelSession.Reach + WheelSession.DeadZone + 1), 0));
+        // From the rim, this far back ends just inside the middle circle on the other side, and 2 more leaves it.
+        s.Handle(Pointer.Move(-(WheelSession.Reach + WheelSession.DeadZone - 1), 0));
+        Assert.Equal(2, s.State.Selection);
+        s.Handle(Pointer.Move(-2, 0));
         Assert.Equal(6, s.State.Selection);
     }
 
@@ -493,6 +495,7 @@ public class WheelSessionTests
         s.Handle(Pointer.Toward(90));
 
         s.Handle(Fwd);
+        Assert.Equal(3, s.State.Selection);
 
         // Just out of the middle circle from the Hub. Added to where the Flick ended, it would point elsewhere.
         s.Handle(Pointer.Toward(0, distance: WheelSession.DeadZone + 1));

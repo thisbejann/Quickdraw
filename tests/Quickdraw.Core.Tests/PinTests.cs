@@ -145,6 +145,7 @@ public class PinTests
     {
         var s = OpenWithFullNotice();
 
+        s.Handle(Pointer.Move(0, 5));
 
         Assert.Equal("Pinned Page is full", s.State.HubDetail);
     }
