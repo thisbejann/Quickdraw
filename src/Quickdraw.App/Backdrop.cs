@@ -9,7 +9,9 @@ sealed class Backdrop
 {
     const int Shrink = 8;
     const int BlurPasses = 3;
-    const float Brightness = .42f;
+
+    /// <summary>Dark enough that a white desktop still leaves the blades, icons and white text readable.</summary>
+    const float Brightness = .25f;
 
     readonly ScreenGrab _grab = new();
     WriteableBitmap? _plain;

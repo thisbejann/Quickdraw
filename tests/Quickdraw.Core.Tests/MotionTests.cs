@@ -23,32 +23,43 @@ public class MotionTests
         Assert.True(Overshoot.Ease(.8) > 1);
 
     [Theory]
-    [InlineData(0, 1, 45)]
-    [InlineData(0, 7, -45)]
-    [InlineData(315, 0, 360)]
-    [InlineData(-45, 4, -180)]
-    public void Toward_TakesTheShortWayRound(double from, int slot, double expectedTo)
+    [InlineData(true, 0, 1)]
+    [InlineData(false, 1, 0)]
+    public void Toward_ChangedSelection_FadesFromOneLookToTheOther(bool selected, double before, double after)
     {
-        var sweep = Sweep.Toward(from, slot, 8, TimeSpan.Zero);
+        var start = TimeSpan.FromSeconds(1);
+        var fade = Fade.Settled(!selected).Toward(selected, start);
 
-        Assert.Equal(expectedTo, sweep.At(Sweep.Duration), 6);
+        Assert.Equal(before, fade.At(start), 6);
+        Assert.InRange(fade.At(start + TimeSpan.FromMilliseconds(50)), .01, .99);
+        Assert.Equal(after, fade.At(start + TimeSpan.FromMilliseconds(100)), 6);
     }
 
     [Fact]
-    public void At_Midway_IsBetweenFromAndTo()
+    public void Toward_ReversedMidway_ContinuesFromTheCurrentLook()
     {
-        var sweep = Sweep.Toward(0, 2, 8, TimeSpan.FromSeconds(1));
+        var turn = TimeSpan.FromMilliseconds(30);
+        var fadingIn = Fade.Settled(false).Toward(true, TimeSpan.Zero);
 
-        var mid = sweep.At(TimeSpan.FromSeconds(1) + Sweep.Duration / 2);
+        var fadingOut = fadingIn.Toward(false, turn);
 
-        Assert.InRange(mid, 1, 89);
+        Assert.Equal(fadingIn.At(turn), fadingOut.At(turn), 6);
+        Assert.Equal(0, fadingOut.At(turn + Fade.Duration), 6);
     }
 
     [Fact]
-    public void At_BeforeStart_IsFrom() =>
-        Assert.Equal(0, Sweep.Toward(0, 2, 8, TimeSpan.FromSeconds(1)).At(TimeSpan.Zero));
+    public void Toward_SameSelection_DoesNotStartOver()
+    {
+        var fade = Fade.Settled(false).Toward(true, TimeSpan.Zero);
 
-    [Fact]
-    public void Toward_SameSlot_StaysPut() =>
-        Assert.Equal(90, Sweep.Toward(90, 2, 8, TimeSpan.Zero).At(TimeSpan.Zero));
+        var again = fade.Toward(true, TimeSpan.FromMilliseconds(60));
+
+        Assert.Equal(1, again.At(Fade.Duration), 6);
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public void Settled_HasItsLookFromTheStart(bool selected, double expected) =>
+        Assert.Equal(expected, Fade.Settled(selected).At(TimeSpan.Zero));
 }
