@@ -94,11 +94,12 @@ public sealed class WheelSession
         switch (_phase, e)
         {
             case (Phase.Hidden, WheelEvent.Tab tab):
-                var apps = BuildAppsPages(_snapshot());
+                var windows = _snapshot();
+                var apps = BuildAppsPages(windows);
                 var runningIds = apps.SelectMany(p => p.Slots).Select(s => s.AppId).ToList();
                 _failedToLaunch.RemoveWhere(id => runningIds.Any(r => AppPath.SameApp(r, id)));
                 var pages = WithPins(apps);
-                _phase = new Phase.Waiting(pages, InitialSelection(pages[0].Slots.Count, tab.Backward));
+                _phase = new Phase.Waiting(pages, InitialSelection(pages[0].Slots.Count, tab.Backward, OwnWindowInFront(windows)));
                 return ShellOverlayFocused() ? [new WheelEffect.CloseShellOverlay()] : [];
 
             case (Phase.Waiting waiting, WheelEvent.Tab tab):
@@ -297,17 +298,25 @@ public sealed class WheelSession
         return ShellOverlays.Any(o => string.Equals(o, name, StringComparison.OrdinalIgnoreCase));
     }
 
-    static int InitialSelection(int count, bool backward) =>
-        count == 0 ? -1 : backward ? count - 1 : Math.Min(1, count - 1);
+    /// <summary>
+    /// Forward starts on the second Slot, because the first is the App in use.
+    /// When one of Quickdraw's own windows is in use, it isn't listed, so the first Slot is the App used before it.
+    /// </summary>
+    static int InitialSelection(int count, bool backward, bool ownWindowInFront) =>
+        count == 0 ? -1 : backward ? count - 1 : ownWindowInFront ? 0 : Math.Min(1, count - 1);
+
+    static bool OwnWindowInFront(IReadOnlyList<WindowInfo> newestFirst) =>
+        newestFirst.FirstOrDefault(IsShown)?.IsOwn == true;
 
     static int Step(int selection, int count, bool backward) =>
         count == 0 ? -1 : (selection + (backward ? -1 : 1) + count) % count;
 
-    static bool IsListed(WindowInfo w) =>
+    static bool IsShown(WindowInfo w) =>
         w.Traits.HasFlag(WindowTraits.Visible)
         && !w.Traits.HasFlag(WindowTraits.Cloaked)
-        && !w.IsOwn
         && w.Traits.HasListableStyle();
+
+    static bool IsListed(WindowInfo w) => IsShown(w) && !w.IsOwn;
 
     /// <summary>The Apps Pages, at least one even with nothing open.</summary>
     static List<WheelPage> BuildAppsPages(IReadOnlyList<WindowInfo> windows)

@@ -2,10 +2,7 @@ using System.Windows.Interop;
 
 namespace Quickdraw.App;
 
-/// <summary>A checkable menu item. Its state is read again each time the menu opens.</summary>
-sealed record TrayToggle(string Text, Func<bool> IsOn, Action<bool> Set);
-
-/// <summary>Notification-area icon whose menu flips the settings and exits the app.</summary>
+/// <summary>Notification-area icon whose menu opens the Settings window, flips the settings and exits the app.</summary>
 sealed class TrayIcon : IDisposable
 {
     const uint IconId = 1;
@@ -15,11 +12,12 @@ sealed class TrayIcon : IDisposable
     readonly HwndSource _window = new(new HwndSourceParameters("Quickdraw.Tray") { WindowStyle = 0, Width = 0, Height = 0 });
     readonly uint _taskbarCreated = NativeMethods.RegisterWindowMessage("TaskbarCreated");
     readonly Action _exit;
-    readonly IReadOnlyList<TrayToggle> _toggles;
+    readonly Action _openSettings;
+    readonly IReadOnlyList<SettingToggle> _toggles;
 
-    public TrayIcon(Action exit, IReadOnlyList<TrayToggle> toggles)
+    public TrayIcon(Action exit, Action openSettings, IReadOnlyList<SettingToggle> toggles)
     {
-        (_exit, _toggles) = (exit, toggles);
+        (_exit, _openSettings, _toggles) = (exit, openSettings, toggles);
         _window.AddHook(OnMessage);
         Add();
     }
@@ -38,6 +36,8 @@ sealed class TrayIcon : IDisposable
             Add();
         else if (message == NativeMethods.WmTray && lParam == NativeMethods.WmRButtonUp)
             ShowMenu();
+        else if (message == NativeMethods.WmTray && lParam == NativeMethods.WmLButtonDblClk)
+            _openSettings();
         return 0;
     }
 
@@ -55,14 +55,19 @@ sealed class TrayIcon : IDisposable
 
     void ShowMenu()
     {
+        var settingsId = _toggles.Count + 1;
+        var exitId = _toggles.Count + 2;
         var menu = NativeMethods.CreatePopupMenu();
+        NativeMethods.AppendMenu(menu, 0, settingsId, "Settings…");
+        NativeMethods.AppendMenu(menu, NativeMethods.MfSeparator, 0, "");
         for (var i = 0; i < _toggles.Count; i++)
         {
             var state = _toggles[i].IsOn() ? NativeMethods.MfChecked : 0;
             NativeMethods.AppendMenu(menu, state, i + 1, _toggles[i].Text);
         }
 
-        NativeMethods.AppendMenu(menu, 0, _toggles.Count + 1, "Exit");
+        NativeMethods.AppendMenu(menu, NativeMethods.MfSeparator, 0, "");
+        NativeMethods.AppendMenu(menu, 0, exitId, "Exit");
 
         // Without the foreground, the menu stays open when the user clicks elsewhere.
         NativeMethods.SetForegroundWindow(_window.Handle);
@@ -71,8 +76,10 @@ sealed class TrayIcon : IDisposable
             menu, NativeMethods.TpmReturnCmd | NativeMethods.TpmRightButton, cursor.X, cursor.Y, _window.Handle, 0);
         NativeMethods.DestroyMenu(menu);
 
-        if (picked == _toggles.Count + 1)
+        if (picked == exitId)
             _exit();
+        else if (picked == settingsId)
+            _openSettings();
         else if (picked > 0)
             _toggles[picked - 1].Set(!_toggles[picked - 1].IsOn());
     }

@@ -14,10 +14,11 @@ You need 64-bit Windows 11, or Windows 10 version 1903 or later. Nothing else ha
 
 Quickdraw used to be called GTAltTab. To upgrade, quit GTAltTab from its icon, then run `Quickdraw.exe`. It keeps your Pins and settings, and its **Start with Windows** entry.
 
-Right-click the icon for these options:
+Right-click the icon for these options. Double-clicking it opens the Settings window:
 
 | Option | What it does |
 | --- | --- |
+| **Settings…** | Opens a window with the checkboxes below. Each change applies at once |
 | **Enabled** | Turn it off to get Windows' own Alt+Tab back |
 | **Mute sounds** | Turns the wheel's sounds off |
 | **Start with Windows** | Starts Quickdraw when you sign in. If you move the `.exe`, turn this on again |

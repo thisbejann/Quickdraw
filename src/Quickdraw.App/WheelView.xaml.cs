@@ -265,10 +265,7 @@ sealed partial class WheelView : Window
         _warmingUp &= !IsVisible;
 
         var hwnd = new WindowInteropHelper(this).Handle;
-        NativeMethods.GetCursorPos(out var cursor);
-        var monitor = NativeMethods.MonitorFromPoint(cursor, NativeMethods.MonitorDefaultToNearest);
-        var info = new MonitorInfo { Size = System.Runtime.InteropServices.Marshal.SizeOf<MonitorInfo>() };
-        if (!NativeMethods.GetMonitorInfo(monitor, ref info))
+        if (!CursorMonitor.TryGet(out var cursor, out var monitor, out var info))
             return;
 
         var bounds = info.Monitor;

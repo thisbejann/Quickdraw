@@ -69,3 +69,7 @@ _Avoid_: flyout, popup, Start menu (when any of them is meant)
 **Backdrop**:
 The grayed, blurred and dimmed picture of the screen behind the open **Wheel**.
 _Avoid_: background, blur
+
+**Settings window**:
+Quickdraw's one ordinary window, opened from the tray icon's **Settings…** item or by double-clicking the icon. It holds the same settings as the tray menu, and each change applies and saves at once. It uses the standard Windows look, not the **Wheel**'s **Theme**, and the Wheel never lists it.
+_Avoid_: preferences, options, dialog
