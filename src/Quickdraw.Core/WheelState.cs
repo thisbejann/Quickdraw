@@ -70,11 +70,12 @@ public sealed record WheelState(
         }
     }
 
-    /// <summary>The Hub's second line: the Notice, why the selected App can't be reached, or its Window's title.</summary>
-    public string HubDetail =>
-        Notice ?? (SelectedSlot is { CantLaunch: true } ? "Can't launch" : SelectedWindow?.Title ?? "");
-
-    /// <summary>The Hub's "n/m" for an App with more than one Window, otherwise empty.</summary>
-    public string WindowCounter =>
-        SelectedSlot is { Windows.Count: > 1 } slot ? $"{WindowIndex + 1}/{slot.Windows.Count}" : "";
+    /// <summary>The line under the name in the Hub: the Notice or why the selected App can't be reached, otherwise which of its several Windows is selected, otherwise empty.</summary>
+    public string HubLine =>
+        Notice ?? (SelectedSlot switch
+        {
+            { CantLaunch: true } => "Can't launch",
+            { Windows.Count: > 1 } slot => $"{WindowIndex + 1} of {slot.Windows.Count}",
+            _ => "",
+        });
 }

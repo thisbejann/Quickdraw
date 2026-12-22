@@ -850,21 +850,21 @@ public class WheelSessionTests
     }
 
     [Fact]
-    public void Handle_CycleWindowOnSeveralWindows_HubCounterShowsPositionOfCount()
+    public void Handle_CycleWindowOnSeveralWindows_HubLineShowsPositionOfCount()
     {
         var (s, _) = OpenOnThreeWindows();
-        Assert.Equal("1/3", s.State.WindowCounter);
+        Assert.Equal("1 of 3", s.State.HubLine);
 
         s.Handle(Newer);
 
-        Assert.Equal("3/3", s.State.WindowCounter);
+        Assert.Equal("3 of 3", s.State.HubLine);
     }
 
     [Fact]
-    public void Handle_OpenOnSingleWindowAppOrNoApps_HubCounterEmpty()
+    public void Handle_OpenOnSingleWindowAppOrNoApps_HubLineEmpty()
     {
-        Assert.Equal("", OpenWith(2).State.WindowCounter);
-        Assert.Equal("", OpenWith(0).State.WindowCounter);
+        Assert.Equal("", OpenWith(2).State.HubLine);
+        Assert.Equal("", OpenWith(0).State.HubLine);
     }
 
     [Fact]

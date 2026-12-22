@@ -12,6 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The Wheel's fonts and their licence, which the OFL wants with them. tools/make-fonts.py makes the fonts. -->
+    <Resource Include="Fonts\*.ttf;Fonts\*.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Quickdraw.Core\Quickdraw.Core.csproj" />
   </ItemGroup>
 

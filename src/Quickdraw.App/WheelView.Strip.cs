@@ -143,7 +143,7 @@ sealed partial class WheelView
         var below = picture.Bottom + RingGap + 2;
         AddCaption(item.Window.Title, picture, below, item.IsHighlighted || isSingle ? Brushes.White : Muted, FontWeights.SemiBold);
         if (item.IsPlaceholder)
-            AddCaption("minimized", picture, below + CaptionHeight, Faint, FontWeights.Normal);
+            AddCaption("minimized", picture, below + CaptionHeight, Faint, FontWeights.Medium);
     }
 
     void AddCaption(string text, Rect picture, double top, Brush foreground, FontWeight weight)
