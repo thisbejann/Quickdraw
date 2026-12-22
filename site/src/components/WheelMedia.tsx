@@ -28,34 +28,36 @@ export default function WheelMedia() {
     else el.pause();
   };
   return (
-    <figure className="relative m-0">
-      <video
-        ref={video}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        key={reduced ? 'still' : 'loop'}
-        className="block aspect-[16/15] w-full rounded-2xl border border-line bg-black object-cover"
-        poster="/media/wheel.png"
-        autoPlay={!reduced}
-        muted
-        loop
-        playsInline
-        controls={reduced}
-        preload={reduced ? 'none' : 'auto'}
-        aria-label={ALT}
-      >
-        <source src="/media/wheel.mp4" type="video/mp4" />
-        {ALT}
-      </video>
-      {!reduced && (
-        <button
-          type="button"
-          onClick={toggle}
-          className="absolute right-3 top-3 rounded-md border border-line bg-ink/80 px-3 py-1.5 text-sm text-text hover:border-accent"
+    <figure className="m-0">
+      <div className="relative">
+        <video
+          ref={video}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          key={reduced ? 'still' : 'loop'}
+          className="block aspect-[16/15] w-full rounded-2xl border border-line bg-black object-cover"
+          poster="/media/wheel.png"
+          autoPlay={!reduced}
+          muted
+          loop
+          playsInline
+          controls={reduced}
+          preload={reduced ? 'none' : 'auto'}
+          aria-label={ALT}
         >
-          {playing ? 'Pause recording' : 'Play recording'}
-        </button>
-      )}
+          <source src="/media/wheel.mp4" type="video/mp4" />
+          {ALT}
+        </video>
+        {!reduced && (
+          <button
+            type="button"
+            onClick={toggle}
+            className="absolute bottom-3 right-3 rounded-md border border-line bg-ink/80 px-3 py-1.5 text-sm text-text hover:border-accent"
+          >
+            {playing ? 'Pause recording' : 'Play recording'}
+          </button>
+        )}
+      </div>
       <figcaption className="mt-3 text-sm text-muted">The Wheel with Calculator selected, from the running app.</figcaption>
     </figure>
   );
