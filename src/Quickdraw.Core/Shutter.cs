@@ -3,8 +3,8 @@ namespace Quickdraw.Core;
 /// <summary>A point as its distance from the Wheel's center and its degrees clockwise from a Slot's own angle.</summary>
 public readonly record struct Polar(double Radius, double Degrees);
 
-/// <summary>A blade's outline, by its four corners. Only the hole and the twist change as the Wheel opens.</summary>
-/// <param name="InnerRadius">The radius of the hole the blades leave in the middle.</param>
+/// <summary>A blade's outline, by its four corners. Only the Hub's size and the twist change as the Wheel opens.</summary>
+/// <param name="InnerRadius">The radius of the Hub, the open middle the blades leave.</param>
 /// <param name="Twist">How far each side of a blade turns, in opposite directions at its inner and outer end.</param>
 public readonly record struct BladeShape(double InnerRadius, double Twist)
 {
@@ -44,16 +44,16 @@ public readonly record struct Shutter(BladeShape Blade, double Contents, double 
     static readonly BladeShape Closed = new(7, 1.15 * 180 / Math.PI);
     static readonly CubicBezier Curve = new(.3, .4, .2, 1);
 
-    /// <summary>The look <paramref name="sinceVisible"/> after the Wheel became visible.</summary>
-    public static Shutter At(TimeSpan sinceVisible)
+    /// <summary>The look <paramref name="sinceOpened"/> after the Wheel became visible.</summary>
+    public static Shutter At(TimeSpan sinceOpened)
     {
-        var progress = sinceVisible.DividedBy(Duration);
+        var progress = sinceOpened.DividedBy(Duration);
         var left = 1 - Curve.Ease(progress);
-        var resting = BladeShape.Resting;
+        double Between(double closed, double resting) => resting + (closed - resting) * left;
         var blade = new BladeShape(
-            resting.InnerRadius + (Closed.InnerRadius - resting.InnerRadius) * left,
-            resting.Twist + (Closed.Twist - resting.Twist) * left);
-        var contents = CubicBezier.EaseOut.Ease((sinceVisible - ContentsStart).DividedBy(Duration - ContentsStart));
+            Between(Closed.InnerRadius, BladeShape.RestingInnerRadius),
+            Between(Closed.Twist, BladeShape.RestingTwist));
+        var contents = CubicBezier.EaseOut.Ease((sinceOpened - ContentsStart).DividedBy(Duration - ContentsStart));
         return new Shutter(blade, contents, CubicBezier.EaseOut.Ease(progress));
     }
 }

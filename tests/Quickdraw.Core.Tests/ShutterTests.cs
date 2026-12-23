@@ -35,7 +35,7 @@ public class ShutterTests
         Assert.Equal(TimeSpan.FromMilliseconds(200), Shutter.Duration);
 
     [Fact]
-    public void At_WhileOpening_TheHoleOnlyGrowsAndTheTwistOnlyUnwinds()
+    public void At_WhileOpening_TheHubOnlyGrowsAndTheTwistOnlyUnwinds()
     {
         var previous = At(0).Blade;
         for (var milliseconds = 1; milliseconds <= 200; milliseconds++)
