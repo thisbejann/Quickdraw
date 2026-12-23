@@ -23,20 +23,13 @@ namespace Quickdraw.App;
 sealed partial class WheelView : Window
 {
     const double Center = 300;
-    const double OuterRadius = 232;
-    const double InnerRadius = 120;
     const double IconRadius = 176;
     const double IconSize = 43;
     const double SelectedIconScale = 1.1;
     const double CantLaunchOpacity = .35;
     const double PinMarkSize = 9;
-    const double ClosedScale = .92;
-    const double SlotAngle = 360.0 / WheelSession.SlotCount;
 
-    static readonly TimeSpan OpenDuration = TimeSpan.FromMilliseconds(120);
-    static readonly TimeSpan OpenFadeDuration = TimeSpan.FromMilliseconds(110);
     static readonly TimeSpan SleepDelay = TimeSpan.FromSeconds(2);
-    static readonly CubicBezier OpenCurve = new(.2, .9, .25, 1.15);
 
     static readonly Brush Faint = Solid(0xFF, 0x9A, 0x9F, 0xA6);
     static readonly Brush Muted = Solid(0xFF, 0xC3, 0xC7, 0xCD);
@@ -49,8 +42,11 @@ sealed partial class WheelView : Window
 
     readonly Backdrop _backdrop = new();
     readonly Stopwatch _clock = Stopwatch.StartNew();
-    readonly Blade[] _blades = [.. Enumerable.Range(0, WheelSession.SlotCount).Select(slot => new Blade(slot * SlotAngle))];
+    readonly Blade[] _blades = [.. Enumerable.Range(0, WheelSession.SlotCount).Select(slot => new Blade(slot * BladeShape.SlotAngle))];
     readonly Canvas _slotLayer = new();
+
+    /// <summary>Everything on the blades and in the Hub, which fades in as one once the shutter is nearly open.</summary>
+    readonly Canvas _contents = new();
     readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal };
     readonly DispatcherTimer _sleepTimer = new() { Interval = SleepDelay };
     readonly FrameLog _openFrames = new();
@@ -63,7 +59,14 @@ sealed partial class WheelView : Window
     IReadOnlyList<WheelPage>? _renderedPages;
     int _renderedPage;
     int _selection = -1;
+
+    /// <summary>When the Wheel was uncloaked, which is when its opening starts.</summary>
     TimeSpan _openedAt;
+
+    /// <summary>Windows' animation effects setting, as of the last open.</summary>
+    bool _animate;
+
+    BladeShape _drawnShape;
     OpenSteps _openSteps;
     bool _cloaked;
     bool _asleep;
@@ -105,18 +108,19 @@ sealed partial class WheelView : Window
             Wheel.Children.Add(blade.Selected);
         }
 
-        Wheel.Children.Add(_slotLayer);
-        Wheel.Children.Add(_stripLayer);
-
         Wheel.Children.Add(_keepAlive);
-        Wheel.Children.Add(_name);
-        Wheel.Children.Add(_nameSecond);
-        Wheel.Children.Add(_hubLine);
-        Wheel.Children.Add(new Grid
+        Wheel.Children.Add(_contents);
+
+        _contents.Children.Add(_slotLayer);
+        _contents.Children.Add(_stripLayer);
+        _contents.Children.Add(_name);
+        _contents.Children.Add(_nameSecond);
+        _contents.Children.Add(_hubLine);
+        _contents.Children.Add(new Grid
         {
-            Width = InnerRadius * 2,
-            Height = InnerRadius * 2,
-            Margin = new Thickness(Center - InnerRadius),
+            Width = BladeShape.RestingInnerRadius * 2,
+            Height = BladeShape.RestingInnerRadius * 2,
+            Margin = new Thickness(Center - BladeShape.RestingInnerRadius),
             Children =
             {
                 new Viewbox
@@ -256,12 +260,10 @@ sealed partial class WheelView : Window
         DimmedBackdrop.Source = _backdrop.Dimmed;
 
         _openSteps = new OpenSteps(dueAt, dispatchedAt, builtAt, Stopwatch.GetTimestamp(), bounds);
-        _openedAt = _clock.Elapsed;
+        _animate = SystemParameters.ClientAreaAnimation;
         _firstFrameRendered = false;
-        if (!_warmingUp)
-            _openFrames.Start("open", _openedAt + OpenDuration);
-        Animate(_openedAt);
         SetCloaked(hwnd, true);
+        Animate(_clock.Elapsed);
 
         var (x, y, cx, cy) = (bounds.Left, bounds.Top, bounds.Right - bounds.Left, bounds.Bottom - bounds.Top);
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HwndTopmost, x, y, cx, cy, NativeMethods.SwpNoActivate);
@@ -301,12 +303,6 @@ sealed partial class WheelView : Window
     {
         var now = _clock.Elapsed;
         Animate(now);
-        var renderingTime = ((RenderingEventArgs)e).RenderingTime;
-        if (_openFrames.Add(renderingTime, now) is { } openFrames)
-            PerfLog.Write(openFrames);
-        if (_fadeFrames.Add(renderingTime, now) is { } fadeFrames)
-            PerfLog.Write(fadeFrames);
-
         if (_cloaked && _firstFrameRendered && _warmingUp)
         {
             _warmingUp = false;
@@ -317,6 +313,8 @@ sealed partial class WheelView : Window
         if (_cloaked && _firstFrameRendered)
         {
             SetCloaked(new WindowInteropHelper(this).Handle, false);
+            _openedAt = now;
+            _openFrames.Start("open", now + Shutter.Duration);
             // Opened cloaked, the Wheel was never hit-tested, so the cursor still has the shape the App below set.
             _mouseHook.Nudge(_hub);
             PerfLog.Write(_openSteps.Summary(Stopwatch.GetTimestamp()));
@@ -325,6 +323,14 @@ sealed partial class WheelView : Window
         if (!_firstFrameRendered)
             _openSteps.FirstRenderAt = Stopwatch.GetTimestamp();
         _firstFrameRendered = true;
+
+        // After the uncloak, so the open's frame times include the last closed frame.
+        var renderingTime = ((RenderingEventArgs)e).RenderingTime;
+        if (_openFrames.Add(renderingTime, now) is { } openFrames)
+            PerfLog.Write(openFrames);
+        if (_fadeFrames.Add(renderingTime, now) is { } fadeFrames)
+            PerfLog.Write(fadeFrames);
+
         ShowThumbnailsWhenOpen(now);
         if (_warmingUp || (_movedX, _movedY) == (0, 0))
             return;
@@ -346,13 +352,21 @@ sealed partial class WheelView : Window
         RightClicked?.Invoke();
     }
 
+    /// <summary>
+    /// How far into its opening the Wheel is. Cloaked, it hasn't started. With animation effects off it is already open,
+    /// and so is the warm-up, which nobody sees and which has to draw everything once.
+    /// </summary>
+    TimeSpan SinceOpened(TimeSpan now) =>
+        _warmingUp || !_animate ? Shutter.Duration
+        : _cloaked ? TimeSpan.Zero
+        : now - _openedAt;
+
     void Animate(TimeSpan now)
     {
-        var open = now - _openedAt;
-        var scale = ClosedScale + (1 - ClosedScale) * OpenCurve.Ease(open.DividedBy(OpenDuration));
-        WheelScale.ScaleX = WheelScale.ScaleY = scale;
-        Wheel.Opacity = CubicBezier.EaseOut.Ease(open.DividedBy(OpenFadeDuration));
-        DimmedBackdrop.Opacity = CubicBezier.EaseOut.Ease(open.DividedBy(OpenDuration));
+        var shutter = Shutter.At(SinceOpened(now));
+        ShapeBlades(shutter.Blade);
+        _contents.Opacity = shutter.Contents;
+        DimmedBackdrop.Opacity = shutter.Backdrop;
         foreach (var blade in _blades)
             blade.Draw(now);
 
@@ -408,7 +422,7 @@ sealed partial class WheelView : Window
             var icon = AppIcon(slots[i], slots[i].IsPinned && page.Kind == PageKind.Apps);
             icon.RenderTransform = blade.IconScale;
             icon.RenderTransformOrigin = new Point(.5, .5);
-            var center = At(IconRadius, i * SlotAngle);
+            var center = At(IconRadius, i * BladeShape.SlotAngle);
             Canvas.SetLeft(icon, center.X - IconSize / 2);
             Canvas.SetTop(icon, center.Y - IconSize / 2);
             _slotLayer.Children.Add(icon);
