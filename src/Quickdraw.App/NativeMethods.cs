@@ -198,6 +198,8 @@ static class NativeMethods
     public const uint WinEventSkipOwnProcess = 0x0002;
     public const int ObjIdWindow = 0;
 
+    public const uint SpiGetClientAreaAnimation = 0x1042;
+
     public const int VkTab = 0x09;
     public const int VkShift = 0x10;
     public const int VkControl = 0x11;
@@ -271,6 +273,15 @@ static class NativeMethods
     [DllImport("winmm.dll", EntryPoint = "PlaySoundW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool PlaySound(nint sound, nint module, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool SystemParametersInfo(
+        uint action, uint parameter, [MarshalAs(UnmanagedType.Bool)] out bool value, uint notify);
+
+    /// <summary>Windows' animation effects setting right now. WPF's SystemParameters kept the old value after a change.</summary>
+    public static bool AnimationEffectsOn() =>
+        !SystemParametersInfo(SpiGetClientAreaAnimation, 0, out var on, 0) || on;
 
     [DllImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
     internal static extern nint SetWindowsHookEx(int hookId, HookProc proc, nint module, uint threadId);

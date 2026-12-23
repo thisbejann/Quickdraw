@@ -164,12 +164,12 @@ sealed partial class WheelView
 
     /// <summary>
     /// Brings the live thumbnails in line with the cards. It waits until the Wheel is visible and done opening,
-    /// so nothing is registered on the open path and the thumbnails don't sit still while the Wheel scales.
+    /// so nothing is registered on the open path and no thumbnail sits over a card that is still fading in.
     /// </summary>
     void ShowThumbnailsWhenOpen(TimeSpan now)
     {
-        // Render runs before ShowOnCursorMonitor on a reopen, while _cloaked and _openedAt still describe the last open.
-        if (!_thumbnailsDue || !IsVisible || _cloaked || now - _openedAt < OpenDuration
+        // Render runs before ShowOnCursorMonitor on a reopen, while _cloaked, _animate and _openedAt still describe the last open.
+        if (!_thumbnailsDue || !IsVisible || _cloaked || SinceOpened(now) < Shutter.Duration
             || PresentationSource.FromVisual(this)?.CompositionTarget is not { } target)
             return;
 

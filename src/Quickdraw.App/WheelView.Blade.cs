@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Quickdraw.Core;
+using Point = System.Windows.Point;
 using Size = System.Windows.Size;
 
 namespace Quickdraw.App;
@@ -8,25 +9,14 @@ namespace Quickdraw.App;
 /// <summary>The ring: one curved blade per Slot, around the open Hub.</summary>
 sealed partial class WheelView
 {
-    const double BladeSideRadius = 195;
-
-    /// <summary>How far each side of a blade turns, in opposite directions at its inner and outer end.</summary>
-    const double BladeTwist = 9.74;
-
-    /// <summary>Turns the blade so the icon sits in its middle while keeping the Slot's true compass angle.</summary>
-    const double BladeTurn = 1.70;
-
-    const double InnerHalfAngle = SlotAngle / 2 - 2.58;
-    const double OuterHalfAngle = SlotAngle / 2 - 1.375;
-
     /// <summary>A Slot's blade in both looks, one over the other. They share one outline, so a selected blade never reaches a neighbour.</summary>
     sealed class Blade
     {
         public Blade(double slotAngle)
         {
-            var outline = BladeOutline(slotAngle);
-            Resting = new Path { Data = outline };
-            Selected = new Path { Data = outline, Fill = NearBlack, Stroke = SelectionEdge, StrokeThickness = 2 };
+            var turn = Frozen(new RotateTransform(slotAngle, Center, Center));
+            Resting = new Path { RenderTransform = turn };
+            Selected = new Path { RenderTransform = turn, Fill = NearBlack, Stroke = SelectionEdge, StrokeThickness = 2 };
         }
 
         public Path Resting { get; }
@@ -46,19 +36,35 @@ sealed partial class WheelView
         }
     }
 
-    static Geometry BladeOutline(double slotAngle)
+    /// <summary>Gives every blade one outline, the first Slot's, which each blade turns to its own place. Does nothing once the shape stops changing.</summary>
+    void ShapeBlades(BladeShape shape)
     {
-        var middle = slotAngle + BladeTurn;
-        var side = new Size(BladeSideRadius, BladeSideRadius);
-        var start = At(InnerRadius, middle - InnerHalfAngle - BladeTwist);
-        var figure = new PathFigure { StartPoint = start, IsClosed = true };
-        void ArcTo(double radius, double degrees, Size curve, SweepDirection direction) =>
-            figure.Segments.Add(new ArcSegment(At(radius, degrees), curve, 0, false, direction, true));
+        if (shape == _drawnShape)
+            return;
 
-        ArcTo(OuterRadius, middle - OuterHalfAngle + BladeTwist, side, SweepDirection.Clockwise);
-        ArcTo(OuterRadius, middle + OuterHalfAngle + BladeTwist, new Size(OuterRadius, OuterRadius), SweepDirection.Clockwise);
-        ArcTo(InnerRadius, middle + InnerHalfAngle - BladeTwist, side, SweepDirection.Counterclockwise);
-        ArcTo(InnerRadius, middle - InnerHalfAngle - BladeTwist, new Size(InnerRadius, InnerRadius), SweepDirection.Counterclockwise);
-        return Frozen(new PathGeometry([figure]));
+        _drawnShape = shape;
+        var outline = BladeOutline(shape);
+        foreach (var blade in _blades)
+            blade.Resting.Data = blade.Selected.Data = outline;
+    }
+
+    static Geometry BladeOutline(BladeShape shape)
+    {
+        static Point Corner(Polar corner) => At(corner.Radius, corner.Degrees);
+
+        var geometry = new StreamGeometry();
+        using (var context = geometry.Open())
+        {
+            void ArcTo(Polar corner, double radius, SweepDirection direction) =>
+                context.ArcTo(Corner(corner), new Size(radius, radius), 0, false, direction, true, false);
+
+            context.BeginFigure(Corner(shape.InnerStart), isFilled: true, isClosed: true);
+            ArcTo(shape.OuterStart, BladeShape.SideRadius, SweepDirection.Clockwise);
+            ArcTo(shape.OuterEnd, BladeShape.OuterRadius, SweepDirection.Clockwise);
+            ArcTo(shape.InnerEnd, BladeShape.SideRadius, SweepDirection.Counterclockwise);
+            ArcTo(shape.InnerStart, shape.InnerRadius, SweepDirection.Counterclockwise);
+        }
+
+        return Frozen(geometry);
     }
 }
