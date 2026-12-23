@@ -36,7 +36,7 @@ public sealed class WheelSession
             int Selection,
             int PageIndex = 0,
             int WindowIndex = 0,
-            int SlotUnderPointer = -1,
+            PointerOffset Pointer = default,
             string? Notice = null,
             int StripStart = 0) : Phase
         {
@@ -125,8 +125,8 @@ public sealed class WheelSession
 
             case (Phase.Open open, WheelEvent.Tab tab):
                 var stepped = Step(open.Selection, open.Slots.Count, tab.Backward);
-                _phase = open.Select(stepped) with { SlotUnderPointer = -1 };
-                return stepped == open.Selection ? [ToHub] : [new WheelEffect.PlaySound(Sound.Tick), ToHub];
+                _phase = open.Select(stepped) with { Pointer = default };
+                return stepped == open.Selection ? [] : [new WheelEffect.PlaySound(Sound.Tick)];
 
             case (Phase.Open open, WheelEvent.CycleWindow cycle)
                 when open.Selection >= 0 && open.Slots[open.Selection].Windows.Count > 0:
@@ -160,21 +160,16 @@ public sealed class WheelSession
                 return LaunchFailed(failed.Pin);
 
             case (Phase.Open open, WheelEvent.PointerMoved moved):
-                var pointer = moved.Offset.Within(Reach);
+                var pointer = open.Pointer.Add(moved.Movement).Within(Reach);
                 var under = SlotAt(pointer);
-                var selection = under != open.SlotUnderPointer && under >= 0 && under < open.Slots.Count ? under : open.Selection;
-                _phase = open.Select(selection) with { SlotUnderPointer = under };
-
-                WheelEffect[] heldAtRim = pointer == moved.Offset ? [] : [new WheelEffect.MovePointer(pointer)];
-                return selection == open.Selection ? heldAtRim : [new WheelEffect.PlaySound(Sound.Tick), .. heldAtRim];
+                var selection = under != SlotAt(open.Pointer) && under >= 0 && under < open.Slots.Count ? under : open.Selection;
+                _phase = open.Select(selection) with { Pointer = pointer };
+                return selection == open.Selection ? [] : [new WheelEffect.PlaySound(Sound.Tick)];
 
             default:
                 return [];
         }
     }
-
-    /// <summary>Puts the pointer back on the Hub, so the next Flick picks a Slot from there whatever was selected.</summary>
-    static readonly WheelEffect ToHub = new WheelEffect.MovePointer(new PointerOffset(0, 0));
 
     /// <summary>Selects the Page's first Slot and puts the pointer back on the Hub.</summary>
     IReadOnlyList<WheelEffect> ChangePage(Phase.Open open, int page)
@@ -185,13 +180,13 @@ public sealed class WheelSession
         _phase = open with
         {
             PageIndex = page,
-            SlotUnderPointer = -1,
+            Pointer = default,
             Selection = open.Pages[page].Slots.Count == 0 ? -1 : 0,
             WindowIndex = 0,
             StripStart = 0,
             Notice = null,
         };
-        return [new WheelEffect.PlaySound(Sound.Tick), ToHub];
+        return [new WheelEffect.PlaySound(Sound.Tick)];
     }
 
     IReadOnlyList<WheelEffect> PinSelected(Phase.Open open)

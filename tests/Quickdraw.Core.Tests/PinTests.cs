@@ -43,8 +43,6 @@ public class PinTests
 
     static void AimAt(WheelSession s, int slot) => s.Handle(Pointer.Toward(slot * 45));
 
-    static void AimAtHub(WheelSession s) => s.Handle(Pointer.At(0, 0));
-
     static IReadOnlyList<Pin> Changed(IReadOnlyList<WheelEffect> effects) =>
         Assert.IsType<WheelEffect.PinsChanged>(Assert.Single(effects)).Pins;
 
@@ -147,7 +145,7 @@ public class PinTests
     {
         var s = OpenWithFullNotice();
 
-        AimAtHub(s);
+        s.Handle(Pointer.Move(0, 5));
 
         Assert.Equal("Pinned Page is full", s.State.HubLine);
     }
@@ -176,12 +174,10 @@ public class PinTests
     public void Handle_RightClickWithPointerOnHub_ActsOnSelection()
     {
         var s = OpenSession([Win("a")], Pins("x", "y"));
-        AimAtHub(s);
         s.Handle(RightClick);
         Assert.Equal(["x", "y", "a"], PinnedIds(s));
 
         s.Handle(PinnedPage);
-        AimAtHub(s);
         s.Handle(RightClick);
 
         Assert.Equal(["y", "a"], PinnedIds(s));
