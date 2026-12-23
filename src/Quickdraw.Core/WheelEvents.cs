@@ -7,6 +7,8 @@ public readonly record struct PointerOffset(double X, double Y)
 
     public PointerOffset Add(PointerOffset movement) => new(X + movement.X, Y + movement.Y);
 
+    public PointerOffset Times(double factor) => new(X * factor, Y * factor);
+
     /// <summary>The offset in the same direction, at most <paramref name="radius"/> from the Hub.</summary>
     public PointerOffset Within(double radius) =>
         Length <= radius ? this : new(X * radius / Length, Y * radius / Length);

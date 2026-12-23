@@ -60,6 +60,7 @@ public sealed class WheelSession
     readonly Func<WindowHandle, bool> _stillOpen;
     readonly HashSet<string> _failedToLaunch = new(StringComparer.OrdinalIgnoreCase);
     readonly Func<string?> _foregroundProcess;
+    readonly Func<double> _sensitivity;
     IReadOnlyList<Pin> _pins;
     Phase _phase = new Phase.Hidden();
 
@@ -67,16 +68,19 @@ public sealed class WheelSession
     /// <param name="stillOpen">Whether a Window from an earlier snapshot still exists, checked at Switch time.</param>
     /// <param name="pins">The saved Pins in Slot order, at most <see cref="MaxPins"/> with one per App.</param>
     /// <param name="foregroundProcess">The path or name of the process that owns the foreground window, or null.</param>
+    /// <param name="sensitivity">The Sensitivity, read on every movement so a change applies to the next one.</param>
     public WheelSession(
         Func<IReadOnlyList<WindowInfo>> snapshot,
         Func<WindowHandle, bool> stillOpen,
         IReadOnlyList<Pin>? pins = null,
-        Func<string?>? foregroundProcess = null)
+        Func<string?>? foregroundProcess = null,
+        Func<double>? sensitivity = null)
     {
         _snapshot = snapshot;
         _stillOpen = stillOpen;
         _pins = pins ?? [];
         _foregroundProcess = foregroundProcess ?? (() => null);
+        _sensitivity = sensitivity ?? (() => AppSettings.DefaultSensitivity);
     }
 
     public WheelState State => _phase switch
@@ -160,7 +164,7 @@ public sealed class WheelSession
                 return LaunchFailed(failed.Pin);
 
             case (Phase.Open open, WheelEvent.PointerMoved moved):
-                var pointer = open.Pointer.Add(moved.Movement).Within(Reach);
+                var pointer = open.Pointer.Add(moved.Movement.Times(_sensitivity())).Within(Reach);
                 var under = SlotAt(pointer);
                 var selection = under != SlotAt(open.Pointer) && under >= 0 && under < open.Slots.Count ? under : open.Selection;
                 _phase = open.Select(selection) with { Pointer = pointer };

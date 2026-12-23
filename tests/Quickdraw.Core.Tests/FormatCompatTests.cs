@@ -17,6 +17,13 @@ public sealed class FormatCompatTests : IDisposable
                 new("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Calculator"),
                 new(@"C:\Apps\Éditeur\editor.exe", "Éditeur"),
             ]),
+        ["1.4.0"] = (
+            new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.5),
+            [
+                new(@"C:\Program Files\Mozilla Firefox\firefox.exe", "Firefox"),
+                new("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Calculator"),
+                new(@"C:\Apps\Éditeur\editor.exe", "Éditeur"),
+            ]),
     };
 
     readonly string _dir = Path.Combine(Path.GetTempPath(), "quickdraw-tests-" + Guid.NewGuid().ToString("N"));
