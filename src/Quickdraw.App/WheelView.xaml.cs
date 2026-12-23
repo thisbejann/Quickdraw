@@ -13,7 +13,6 @@ using SharpGen.Runtime;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Color = System.Windows.Media.Color;
-using FontFamily = System.Windows.Media.FontFamily;
 using Image = System.Windows.Controls.Image;
 using Point = System.Windows.Point;
 using Rectangle = System.Windows.Shapes.Rectangle;
@@ -41,6 +40,7 @@ sealed partial class WheelView : Window
 
     static readonly Brush Faint = Solid(0xFF, 0x9A, 0x9F, 0xA6);
     static readonly Brush Muted = Solid(0xFF, 0xC3, 0xC7, 0xCD);
+    static readonly Brush OtherPageTab = Solid(0xFF, 0x8A, 0x8F, 0x96);
     static readonly Brush RestingBlade = Solid(0x54, 0xDE, 0xE4, 0xE8);
     static readonly Brush EmptyBlade = Solid(0x24, 0xDE, 0xE4, 0xE8);
     static readonly Brush NearBlack = Solid(0xFF, 0x15, 0x16, 0x16);
@@ -51,9 +51,6 @@ sealed partial class WheelView : Window
     readonly Stopwatch _clock = Stopwatch.StartNew();
     readonly Blade[] _blades = [.. Enumerable.Range(0, WheelSession.SlotCount).Select(slot => new Blade(slot * SlotAngle))];
     readonly Canvas _slotLayer = new();
-    readonly TextBlock _name = HubText(19, FontWeights.Bold, Brushes.White);
-    readonly TextBlock _detail = HubText(11, FontWeights.Normal, Muted);
-    readonly TextBlock _counter = HubText(11, FontWeights.SemiBold, Muted);
     readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal };
     readonly DispatcherTimer _sleepTimer = new() { Interval = SleepDelay };
     readonly FrameLog _openFrames = new();
@@ -102,7 +99,8 @@ sealed partial class WheelView : Window
             (dx, dy) => (_movedX, _movedY) = (_movedX + dx, _movedY + dy));
         _sleepTimer.Tick += (_, _) => Sleep();
         InitializeComponent();
-        Wheel.SetValue(TextElement.FontFamilyProperty, new FontFamily("Segoe UI"));
+        Wheel.SetValue(TextElement.FontFamilyProperty, TextFont);
+        Wheel.SetValue(TextElement.FontWeightProperty, FontWeights.Medium);
 
         foreach (var blade in _blades)
         {
@@ -113,9 +111,10 @@ sealed partial class WheelView : Window
         Wheel.Children.Add(_slotLayer);
         Wheel.Children.Add(_stripLayer);
 
-        _detail.Margin = new Thickness(0, 6, 0, 0);
-        _counter.Margin = new Thickness(0, 4, 0, 0);
         Wheel.Children.Add(_keepAlive);
+        Wheel.Children.Add(_name);
+        Wheel.Children.Add(_nameSecond);
+        Wheel.Children.Add(_hubLine);
         Wheel.Children.Add(new Grid
         {
             Width = InnerRadius * 2,
@@ -123,12 +122,6 @@ sealed partial class WheelView : Window
             Margin = new Thickness(Center - InnerRadius),
             Children =
             {
-                new StackPanel
-                {
-                    VerticalAlignment = VerticalAlignment.Center,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Children = { _name, _detail, _counter },
-                },
                 new Viewbox
                 {
                     MaxWidth = 148,
@@ -242,15 +235,6 @@ sealed partial class WheelView : Window
             _blades[i].Fade = nothingSelected ? Fade.Settled(i == _selection) : _blades[i].Fade.Toward(i == _selection, now);
         if (!nothingSelected)
             _fadeFrames.Start("fade", now + Fade.Duration);
-    }
-
-    void ShowHubText(WheelState state)
-    {
-        _name.Text = state.HubName;
-        _detail.Text = state.HubDetail;
-        _detail.Visibility = _detail.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        _counter.Text = state.WindowCounter;
-        _counter.Visibility = _counter.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>Captures the Backdrop and shows the Wheel on the monitor under the cursor.</summary>
@@ -449,7 +433,7 @@ sealed partial class WheelView : Window
             Text = label.ToUpperInvariant(),
             FontSize = 9.5,
             FontWeight = FontWeights.SemiBold,
-            Foreground = current ? Brushes.White : Faint,
+            Foreground = current ? Muted : OtherPageTab,
             Background = Brushes.Transparent,
             Padding = new Thickness(6, 4, 6, 4),
         };
@@ -482,17 +466,6 @@ sealed partial class WheelView : Window
 
         return icon;
     }
-
-    /// <summary>A line of Hub text, narrow enough to stay clear of the blades near the Hub's middle.</summary>
-    static TextBlock HubText(double size, FontWeight weight, Brush foreground) => new()
-    {
-        Width = 180,
-        FontSize = size,
-        FontWeight = weight,
-        Foreground = foreground,
-        TextAlignment = TextAlignment.Center,
-        TextTrimming = TextTrimming.CharacterEllipsis,
-    };
 
     /// <summary>The point at <paramref name="radius"/> from the Wheel's center, <paramref name="degrees"/> clockwise from the top.</summary>
     static Point At(double radius, double degrees)

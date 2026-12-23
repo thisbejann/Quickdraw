@@ -65,6 +65,6 @@ To publish a release, push a tag with three numbers, such as `v1.0.0`. GitHub Ac
 
 ## License
 
-[MIT](LICENSE). The libraries packed into the `.exe` are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE). The libraries and fonts packed into the `.exe` are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Quickdraw is not affiliated with Rockstar Games or Take-Two Interactive.

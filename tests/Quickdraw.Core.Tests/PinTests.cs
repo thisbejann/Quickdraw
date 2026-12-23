@@ -123,7 +123,7 @@ public class PinTests
         var effects = s.Handle(RightClick);
 
         Assert.Empty(effects);
-        Assert.Equal("Pinned Page is full", s.State.HubDetail);
+        Assert.Equal("Pinned Page is full", s.State.HubLine);
         Assert.Equal(AppRange(WheelSession.MaxPins), PinnedIds(s));
     }
 
@@ -149,7 +149,7 @@ public class PinTests
 
         AimAtHub(s);
 
-        Assert.Equal("Pinned Page is full", s.State.HubDetail);
+        Assert.Equal("Pinned Page is full", s.State.HubLine);
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public class PinTests
 
         s.Handle(new WheelEvent.CycleWindow(false));
 
-        Assert.Equal(s.State.SelectedWindow!.Title, s.State.HubDetail);
+        Assert.Equal("2 of 2", s.State.HubLine);
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public class PinTests
         var s = OpenSession([Win("a"), Win("pid:7") with { CanLaunch = false }]);
 
         Assert.Empty(s.Handle(RightClick));
-        Assert.Equal("Can't be pinned", s.State.HubDetail);
+        Assert.Equal("Can't be pinned", s.State.HubLine);
         Assert.Empty(PinnedIds(s));
     }
 
@@ -219,7 +219,7 @@ public class PinTests
 
         s.Handle(Open);
 
-        Assert.Equal(s.State.SelectedWindow!.Title, s.State.HubDetail);
+        Assert.Equal("", s.State.HubLine);
     }
 
     [Fact]
@@ -335,8 +335,7 @@ public class PinTests
         Assert.Empty(s.Handle(new WheelEvent.CycleWindow(false)));
         Assert.Null(s.State.SelectedWindow);
         Assert.Equal("name of x", s.State.HubName);
-        Assert.Equal("", s.State.HubDetail);
-        Assert.Equal("", s.State.WindowCounter);
+        Assert.Equal("", s.State.HubLine);
     }
 
     /// <summary>A Wheel whose launch of the closed Pin "x" failed after it closed.</summary>
@@ -359,7 +358,7 @@ public class PinTests
 
         Assert.Equal([Error], effects);
         Assert.True(s.State.SelectedSlot!.CantLaunch);
-        Assert.Equal("Can't launch", s.State.HubDetail);
+        Assert.Equal("Can't launch", s.State.HubLine);
     }
 
     [Fact]
