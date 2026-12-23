@@ -260,7 +260,7 @@ sealed partial class WheelView : Window
         DimmedBackdrop.Source = _backdrop.Dimmed;
 
         _openSteps = new OpenSteps(dueAt, dispatchedAt, builtAt, Stopwatch.GetTimestamp(), bounds);
-        _animate = SystemParameters.ClientAreaAnimation;
+        _animate = NativeMethods.AnimationEffectsOn();
         _firstFrameRendered = false;
         SetCloaked(hwnd, true);
         Animate(_clock.Elapsed);
