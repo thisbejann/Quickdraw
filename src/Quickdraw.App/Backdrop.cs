@@ -24,8 +24,11 @@ sealed class Backdrop
 
     public ImageSource? Dimmed => _dimmed;
 
-    /// <summary>Opens the GPU capture of every monitor ahead of time, since opening one is slow.</summary>
-    public void Warm() => _grab.OpenAll();
+    /// <summary>Starts opening the GPU capture of every monitor in the background. Until it is open, <see cref="Capture"/> uses GDI.</summary>
+    public void BeginWarm() => _grab.BeginOpen();
+
+    /// <summary>Opens the GPU capture of every monitor before returning, which takes tens of milliseconds.</summary>
+    public void WarmNow() => _grab.OpenNow();
 
     public void Capture(nint monitor, NativeRect bounds)
     {
@@ -115,7 +118,7 @@ sealed class Backdrop
         }
     }
 
-    /// <summary>The slower GDI capture, for when Desktop Duplication is unavailable.</summary>
+    /// <summary>The slower GDI capture, for when Desktop Duplication is unavailable or not open yet.</summary>
     sealed class GdiGrab : IDisposable
     {
         readonly nint _screen;
