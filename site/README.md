@@ -42,11 +42,14 @@ One dark screen with no scrolling. Everything that isn't the pitch opens in a pa
 
 `public/media/wheel.png` is the poster. "How it works" plays `public/media/wheel.mp4`, muted and looping. With reduced motion it does not autoplay, and shows the poster until the visitor plays it.
 
-It shows version 1.3.0, from before the Blades look. When Blades ships, record it again and remove the note under it in `Panel.tsx`.
+It shows version 1.4.0. Record it again when the Wheel's look changes.
 
 ## Vercel
 
 - Root Directory: `site/`
 - Build Command: `npm run build`
 - Output Directory: `dist`
+- Ignored Build Step: `git diff --quiet HEAD^ HEAD ./`, so commits outside `site/` don't deploy
 - Set `GITHUB_TOKEN` as an environment variable.
+
+The project is `quickdraw`, live at https://quickdraw-kappa.vercel.app.

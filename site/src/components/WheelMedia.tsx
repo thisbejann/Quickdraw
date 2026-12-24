@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useReducedMotion } from '../hooks';
 
-const ALT = 'Screen recording of the Quickdraw Wheel over a dimmed Windows desktop, moving between Paint and Calculator.';
+const ALT = 'Screen recording of the Quickdraw Wheel over a dimmed Windows desktop, moving between Character Map, Clock and Calculator. Calculator then comes to the front.';
 
 /** The recording of the real Wheel. With reduced motion it does not autoplay; the poster shows until the visitor plays it. */
 export default function WheelMedia() {
