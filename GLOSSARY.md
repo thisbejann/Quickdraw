@@ -42,6 +42,10 @@ _Avoid_: equip, activate, focus
 A mouse movement from the **Hub** toward a **Slot**, which selects it. Only its direction counts, so a short Flick and a long one pick the same Slot.
 _Avoid_: swipe, aim
 
+**Sensitivity**:
+How much a mouse movement moves the **Wheel**'s pointer. Higher Sensitivity leaves the **Hub**'s middle circle and reaches the rim with less hand movement.
+_Avoid_: speed, DPI, acceleration
+
 **Page**:
 One set of eight **Slots** shown on the **Wheel** at a time: an **Apps Page** lists running **Apps**, most recently used first, and the **Pinned Page** lists **Pins**.
 _Avoid_: tab, view, ring
@@ -71,5 +75,5 @@ The grayed, blurred and dimmed picture of the screen behind the open **Wheel**.
 _Avoid_: background, blur
 
 **Settings window**:
-Quickdraw's one ordinary window, opened from the tray icon's **Settings…** item or by double-clicking the icon. It holds the same settings as the tray menu, and each change applies and saves at once. It uses the standard Windows look, not the **Wheel**'s **Theme**, and the Wheel never lists it.
+Quickdraw's one ordinary window, opened from the tray icon's **Settings…** item or by double-clicking the icon. It holds the same settings as the tray menu, plus **Sensitivity**, and each change applies and saves at once. It uses the standard Windows look, not the **Wheel**'s **Theme**, and the Wheel never lists it.
 _Avoid_: preferences, options, dialog

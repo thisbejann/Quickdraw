@@ -15,7 +15,7 @@ public sealed class AppSettingsTests : IDisposable
     [Fact]
     public void Save_ThenLoad_RoundTrips()
     {
-        var settings = new AppSettings(Muted: true, Enabled: false);
+        var settings = new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.3);
 
         settings.Save(FilePath);
 
@@ -45,6 +45,29 @@ public sealed class AppSettingsTests : IDisposable
         File.WriteAllText(FilePath, "{\"Muted\":true}");
 
         Assert.Equal(new AppSettings(Muted: true, Enabled: true), AppSettings.Load(FilePath));
+    }
+
+    [Fact]
+    public void Load_FileFromBeforeSensitivity_IsAtDefault()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{\"Muted\":true,\"Enabled\":false}");
+
+        Assert.Equal(new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.0), AppSettings.Load(FilePath));
+    }
+
+    [Theory]
+    [InlineData("-1", 0.5)]
+    [InlineData("0.49", 0.5)]
+    [InlineData("0.5", 0.5)]
+    [InlineData("2", 2.0)]
+    [InlineData("50", 2.0)]
+    public void Load_Sensitivity_IsKeptInRange(string saved, double loaded)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, $"{{\"Muted\":true,\"Sensitivity\":{saved}}}");
+
+        Assert.Equal(new AppSettings(Muted: true, Sensitivity: loaded), AppSettings.Load(FilePath));
     }
 
     [Theory]

@@ -18,7 +18,7 @@ Right-click the icon for these options. Double-clicking it opens the Settings wi
 
 | Option | What it does |
 | --- | --- |
-| **Settings…** | Opens a window with the checkboxes below. Each change applies at once |
+| **Settings…** | Opens a window with the checkboxes below and a **Sensitivity** slider, which sets how far you move the mouse to pick an app. Each change applies at once |
 | **Enabled** | Turn it off to get Windows' own Alt+Tab back |
 | **Mute sounds** | Turns the wheel's sounds off |
 | **Start with Windows** | Starts Quickdraw when you sign in. If you move the `.exe`, turn this on again |

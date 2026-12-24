@@ -8,15 +8,17 @@ public sealed class FormatCompatTests : IDisposable
 {
     static readonly string FixturesDir = Path.Combine(AppContext.BaseDirectory, "Fixtures");
 
+    static readonly Pin[] SamplePins =
+    [
+        new(@"C:\Program Files\Mozilla Firefox\firefox.exe", "Firefox"),
+        new("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Calculator"),
+        new(@"C:\Apps\Éditeur\editor.exe", "Éditeur"),
+    ];
+
     static readonly Dictionary<string, (AppSettings Settings, Pin[] Pins)> ExpectedByVersion = new()
     {
-        ["1.0.0"] = (
-            new AppSettings(Muted: true, Enabled: false),
-            [
-                new(@"C:\Program Files\Mozilla Firefox\firefox.exe", "Firefox"),
-                new("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Calculator"),
-                new(@"C:\Apps\Éditeur\editor.exe", "Éditeur"),
-            ]),
+        ["1.0.0"] = (new AppSettings(Muted: true, Enabled: false), SamplePins),
+        ["1.4.0"] = (new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.5), SamplePins),
     };
 
     readonly string _dir = Path.Combine(Path.GetTempPath(), "quickdraw-tests-" + Guid.NewGuid().ToString("N"));

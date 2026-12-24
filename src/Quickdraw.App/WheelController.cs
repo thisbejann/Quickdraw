@@ -10,6 +10,7 @@ sealed class WheelController
     readonly WheelView _view = new();
     readonly SoundBoard _sounds;
     readonly Func<IReadOnlyList<WindowInfo>> _snapshot;
+    readonly Func<double> _sensitivity;
     readonly DispatcherTimer _clock = new(DispatcherPriority.Input);
     WheelSession _session;
 
@@ -27,11 +28,13 @@ sealed class WheelController
     /// <summary>This Alt+Tab went to Windows, so the Tabs until Alt is released must go there too.</summary>
     public event Action? FellBackToWindows;
 
-    public WheelController(SoundBoard sounds, Func<IReadOnlyList<WindowInfo>> snapshot, IReadOnlyList<Pin> pins)
+    public WheelController(
+        SoundBoard sounds, Func<IReadOnlyList<WindowInfo>> snapshot, IReadOnlyList<Pin> pins, Func<double> sensitivity)
     {
         _sounds = sounds;
         _snapshot = snapshot;
         _pins = pins;
+        _sensitivity = sensitivity;
         _session = NewSession();
         _view.CreateHandle();
         _view.PointerMoved += movement => TryDispatch(new WheelEvent.PointerMoved(movement));
@@ -121,7 +124,12 @@ sealed class WheelController
     bool IsUp => _session.State.IsShown || _session.IsWaitingToShow;
 
     WheelSession NewSession(Func<string?>? foregroundProcess = null) =>
-        new(_snapshot, w => NativeMethods.IsWindow(w.Value), _pins, foregroundProcess ?? WindowSnapshot.ForegroundProcessPath);
+        new(
+            _snapshot,
+            w => NativeMethods.IsWindow(w.Value),
+            _pins,
+            foregroundProcess ?? WindowSnapshot.ForegroundProcessPath,
+            _sensitivity);
 
     void Launch(Pin pin) =>
         AppLauncher.Launch(
