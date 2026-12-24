@@ -9,7 +9,6 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Quickdraw.Core;
-using SharpGen.Runtime;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Color = System.Windows.Media.Color;
@@ -150,7 +149,7 @@ sealed partial class WheelView : Window
         if (IsVisible)
             return;
 
-        _backdrop.Warm();
+        _backdrop.WarmNow();
         _warmingUp = true;
         try
         {
@@ -164,7 +163,7 @@ sealed partial class WheelView : Window
         }
     }
 
-    /// <summary>Opens the GPU capture again after <see cref="Sleep"/>. It takes about 40 ms, so it runs before the Wheel is due to show.</summary>
+    /// <summary>Opens the GPU capture again after <see cref="Sleep"/>. It takes about 40 ms, so it starts before the Wheel is due to show, in the background so that no key waits for it.</summary>
     public void Wake()
     {
         // Starts the wait over, for an Alt+Tab that never shows the Wheel.
@@ -174,14 +173,7 @@ sealed partial class WheelView : Window
             return;
 
         _asleep = false;
-        try
-        {
-            _backdrop.Warm();
-        }
-        catch (SharpGenException)
-        {
-            // The Backdrop falls back to the slower GDI capture.
-        }
+        _backdrop.BeginWarm();
     }
 
     /// <summary>Gives the memory back to Windows while the Wheel is closed.</summary>

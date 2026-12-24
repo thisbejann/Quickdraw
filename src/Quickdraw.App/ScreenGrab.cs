@@ -1,4 +1,4 @@
-using System.Windows.Threading;
+using Quickdraw.Core;
 using SharpGen.Runtime;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
@@ -9,43 +9,43 @@ namespace Quickdraw.App;
 /// <summary>A captured monitor image in CPU memory, 32-bit BGRA rows. Valid until the next grab.</summary>
 readonly record struct Pixels(nint Data, int Width, int Height, int Pitch);
 
-/// <summary>Reads monitors' current images through DXGI Desktop Duplication, one duplication per monitor, kept open between grabs.</summary>
+/// <summary>
+/// Reads monitors' current images through DXGI Desktop Duplication, one duplication per monitor, kept open between grabs.
+/// Opening is slow (tens of milliseconds), so it runs on a pool thread. A duplication belongs to that thread until
+/// <see cref="Adopt"/> takes it, and to the UI thread from then on.
+/// </summary>
 sealed class ScreenGrab
 {
     readonly Dictionary<nint, Duplication> _duplications = [];
+    readonly BackgroundOpen<Dictionary<nint, Duplication>> _opener = new(DisposeAll);
     Duplication? _mapped;
-    bool _reopenPending;
 
-    /// <summary>Opens a duplication for every monitor. Slow (tens of milliseconds each), so it runs before the first open, not during one.</summary>
-    public void OpenAll()
+    /// <summary>Starts opening a duplication for every monitor that has none, and returns at once.</summary>
+    public void BeginOpen()
     {
-        _reopenPending = false;
-        using var factory = DXGI.CreateDXGIFactory1<IDXGIFactory1>();
-        for (var a = 0; factory.EnumAdapters1(a, out var adapter).Success; a++)
-        {
-            using (adapter)
-            {
-                for (var o = 0; adapter.EnumOutputs(o, out var output).Success; o++)
-                {
-                    using (output)
-                    {
-                        var monitor = output.Description.Monitor;
-                        if (!_duplications.ContainsKey(monitor) && Duplication.TryOpen(adapter, output) is { } duplication)
-                            _duplications[monitor] = duplication;
-                    }
-                }
-            }
-        }
+        var alreadyOpen = new HashSet<nint>(_duplications.Keys);
+        _opener.Start(() => Open(alreadyOpen));
     }
 
-    /// <summary>Grabs <paramref name="monitor"/>, or returns null when it has no open duplication (not opened yet, lost to a mode change or the secure desktop, rotated). A lost one is reopened later, off the open path.</summary>
+    /// <summary>Opens a duplication for every monitor that has none, and waits for them.</summary>
+    public void OpenNow()
+    {
+        BeginOpen();
+        Adopt(_opener.WaitAndTake());
+    }
+
+    /// <summary>
+    /// Grabs <paramref name="monitor"/>, or returns null when it has no open duplication (still opening, lost to a mode
+    /// change or the secure desktop, rotated). A missing one opens in the background, for a later grab.
+    /// </summary>
     public Pixels? Grab(nint monitor)
     {
         _mapped?.Unmap();
         _mapped = null;
+        Adopt(_opener.TryTake());
         if (!_duplications.TryGetValue(monitor, out var duplication))
         {
-            ReopenLater();
+            BeginOpen();
             return null;
         }
 
@@ -54,7 +54,7 @@ sealed class ScreenGrab
         {
             duplication.Dispose();
             _duplications.Remove(monitor);
-            ReopenLater();
+            BeginOpen();
             return null;
         }
 
@@ -64,19 +64,53 @@ sealed class ScreenGrab
 
     public void Release()
     {
-        foreach (var duplication in _duplications.Values)
-            duplication.Dispose();
+        _opener.Cancel();
+        DisposeAll(_duplications);
         _duplications.Clear();
         _mapped = null;
     }
 
-    void ReopenLater()
+    void Adopt(Dictionary<nint, Duplication>? opened)
     {
-        if (_reopenPending)
-            return;
+        foreach (var pair in opened ?? [])
+            _duplications.Add(pair.Key, pair.Value);
+    }
 
-        _reopenPending = true;
-        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, OpenAll);
+    static Dictionary<nint, Duplication> Open(HashSet<nint> alreadyOpen)
+    {
+        var opened = new Dictionary<nint, Duplication>();
+        try
+        {
+            using var factory = DXGI.CreateDXGIFactory1<IDXGIFactory1>();
+            for (var a = 0; factory.EnumAdapters1(a, out var adapter).Success; a++)
+            {
+                using (adapter)
+                {
+                    for (var o = 0; adapter.EnumOutputs(o, out var output).Success; o++)
+                    {
+                        using (output)
+                        {
+                            var monitor = output.Description.Monitor;
+                            if (!alreadyOpen.Contains(monitor) && !opened.ContainsKey(monitor)
+                                && Duplication.TryOpen(adapter, output) is { } duplication)
+                                opened[monitor] = duplication;
+                        }
+                    }
+                }
+            }
+        }
+        catch (SharpGenException)
+        {
+            // The monitors opened so far still count; the rest use the slower GDI capture.
+        }
+
+        return opened;
+    }
+
+    static void DisposeAll(Dictionary<nint, Duplication> duplications)
+    {
+        foreach (var duplication in duplications.Values)
+            duplication.Dispose();
     }
 
     /// <summary>One monitor's duplication and the CPU-readable copy of its last frame.</summary>
