@@ -44,7 +44,6 @@ const PANELS: Record<PanelName, { title: string; body: ReactNode }> = {
         <p>Quickdraw is one file, with no installer. Put it in a folder where it can stay, then run it. Its icon appears near the clock.</p>
         <p><b>Windows may warn you.</b> The file isn’t signed yet. Choose <b>More info</b>, then <b>Run anyway</b>. Smart App Control can block it without that button.</p>
         <p><b>Over an admin window</b> you get Windows’ own Alt+Tab, because Quickdraw doesn’t run as admin.</p>
-        <p><b>Coming from GTAltTab?</b> Quit it first. Your pins and settings stay.</p>
         <dl>
           <div><dt>Version</dt><dd><a href={release.url}>{release.version}</a>, {formatDate(release.publishedAt)}, {formatSize(release.size)}</dd></div>
           <div><dt>Needs</dt><dd>64-bit Windows 11, or Windows 10 version 1903 or later</dd></div>
