@@ -1,6 +1,6 @@
 # Quickdraw website
 
-The website of Quickdraw, a landing page and a changelog: Vite, React, TypeScript and Tailwind v4. It builds to a static `dist/`. Needs Node 22 or later.
+The website of Quickdraw, a landing page, a help page and a changelog: Vite, React, TypeScript and Tailwind v4. It builds to a static `dist/`. Needs Node 22 or later.
 
 ```sh
 npm ci
@@ -39,7 +39,17 @@ The pure logic (picking the asset, checking digest and size, formatting) is in `
 
 ## Pages
 
-Each page is an HTML file beside `package.json` with its own entry in `src/`, listed in `vite.config.ts`. `vercel.json` serves `changelog.html` at `/changelog`. To add a page that is read rather than played with, render a `Page` (`src/components/Page.tsx`: bar, title, scrolling column, same sky) with `render` from `src/render.tsx`.
+[`README.md`](../README.md) at the repository root is the source of truth for the facts on every page. When behaviour changes, update it first, then the pages that repeat it.
+
+| Address | File | What it holds |
+| --- | --- | --- |
+| `/` | `index.html` | The landing page |
+| `/help` | `help.html` | Install, update, uninstall, controls and known limits, as sections with anchors (`#install`, `#update`, `#uninstall`, `#controls`, `#limits`) |
+| `/changelog` | `changelog.html` | The release notes |
+
+Each page is an HTML file beside `package.json` with its own entry in `src/`, listed in `vite.config.ts`. `vercel.json` has `cleanUrls`, so `changelog.html` is served at `/changelog`. To add a page that is read rather than played with, render a `Page` (`src/components/Page.tsx`: bar, title, scrolling column, same sky) with `render` from `src/render.tsx`, which also scrolls to the address's `#anchor`.
+
+The controls list (`KeyList` in `Keys.tsx`) is shown both on `/help` and in the landing page's Keys panel.
 
 The changelog renders GitHub's Markdown with `react-markdown` (`Notes.tsx`), which drops raw HTML and script links.
 

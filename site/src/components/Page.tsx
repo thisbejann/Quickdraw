@@ -9,6 +9,7 @@ export function Page({ title, intro, children }: { title: string; intro: ReactNo
     <>
       <Landscape />
       <Bar>
+        <a href="/help">Help</a>
         <a href="/Quickdraw.exe" download>Download</a>
         <a className="wide" href={REPO}>GitHub</a>
       </Bar>

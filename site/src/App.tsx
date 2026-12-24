@@ -14,6 +14,7 @@ export default function App() {
       <Bar>
         <button type="button" onClick={() => show('how')}>How it works</button>
         <button type="button" onClick={() => show('keys')}>Keys</button>
+        <a href="/help">Help</a>
         <a className="wide" href={REPO}>GitHub</a>
       </Bar>
       <main className="scene">
