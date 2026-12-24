@@ -163,7 +163,7 @@ sealed partial class WheelView : Window
         }
     }
 
-    /// <summary>Opens the GPU capture again after <see cref="Sleep"/>. It takes about 40 ms, so it starts before the Wheel is due to show, off this thread, which the keys wait for.</summary>
+    /// <summary>Opens the GPU capture again after <see cref="Sleep"/>. It takes about 40 ms, so it starts before the Wheel is due to show, in the background so that no key waits for it.</summary>
     public void Wake()
     {
         // Starts the wait over, for an Alt+Tab that never shows the Wheel.
