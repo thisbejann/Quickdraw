@@ -21,6 +21,14 @@ let scenario;
 
 before(async () => {
   server = createServer((req, res) => {
+    if (req.url.includes('/releases?')) {
+      if (scenario === 'nolist') return void res.writeHead(500).end();
+      // A full first page, so the script has to ask for the second.
+      const page = Number(new URL(req.url, base).searchParams.get('page'));
+      const entry = (n) => ({ tag_name: `v${n}.0.0`, published_at: new Date(n * 86400000).toISOString(), html_url: 'u', body: '' });
+      res.setHeader('content-type', 'application/json');
+      return void res.end(JSON.stringify(page === 1 ? Array.from({ length: 100 }, (_, i) => entry(i + 2)) : [entry(1)]));
+    }
     if (req.url.endsWith('/releases/latest')) {
       apiAuth = req.headers.authorization;
       if (scenario === 'notfound') return void res.writeHead(404).end();
@@ -53,6 +61,8 @@ async function run(name, env = {}) {
   // A leftover from an earlier good build, which a failed run must not leave deployable.
   await writeFile(join(dir, 'public', 'Quickdraw.exe'), 'old');
   await writeFile(join(dir, 'src', 'release.json'), '{}');
+  await writeFile(join(dir, 'src', 'releases.json'), '[]');
+  await writeFile(join(dir, 'public', 'version.json'), '{}');
   const child = spawn(process.execPath, [script], {
     env: { ...process.env, GITHUB_TOKEN: '', QUICKDRAW_RELEASE_API: base, QUICKDRAW_SITE_ROOT: dir, ...env },
   });
@@ -70,6 +80,10 @@ test('mirrors the exe and records its SHA256', async () => {
   const info = JSON.parse(await readFile(join(dir, 'src', 'release.json'), 'utf8'));
   assert.equal(info.sha256, sha);
   assert.equal(info.version, '9.9.9');
+  const version = JSON.parse(await readFile(join(dir, 'public', 'version.json'), 'utf8'));
+  assert.deepEqual([version.version, version.sha256], ['9.9.9', sha]);
+  const changelog = JSON.parse(await readFile(join(dir, 'src', 'releases.json'), 'utf8'));
+  assert.deepEqual([changelog.length, changelog[0].tag, changelog.at(-1).tag], [101, 'v101.0.0', 'v1.0.0']);
   await rm(dir, { recursive: true });
 });
 
@@ -86,6 +100,7 @@ for (const [name, message] of [
   ['mismatch', /SHA256 mismatch/],
   ['nodigest', /no digest/],
   ['notfound', /404/],
+  ['nolist', /500/],
 ]) {
   test(`fails loudly and removes the old download: ${name}`, async () => {
     const { dir, code, output } = await run(name);
@@ -94,6 +109,8 @@ for (const [name, message] of [
     assert.match(output, /no page can ship/);
     assert.equal(existsSync(join(dir, 'public', 'Quickdraw.exe')), false);
     assert.equal(existsSync(join(dir, 'src', 'release.json')), false);
+    assert.equal(existsSync(join(dir, 'src', 'releases.json')), false);
+    assert.equal(existsSync(join(dir, 'public', 'version.json')), false);
     await rm(dir, { recursive: true });
   });
 }

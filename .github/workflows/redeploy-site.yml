@@ -1,0 +1,34 @@
+# The site reads releases when it is built, so publishing one has to build it again.
+# A draft never fires this: "published" is sent only once someone publishes it.
+name: redeploy site
+
+on:
+  release:
+    types: [published]
+  # To try the hook without a release.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the Vercel Deploy Hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        # The URL is the secret. --silent keeps curl from ever printing it.
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error title=The site was not redeployed::The repository secret VERCEL_DEPLOY_HOOK_URL is not set. In Vercel, create a Deploy Hook for the branch main (project Settings, Git, Deploy Hooks). Store its URL as that secret (GitHub Settings, Secrets and variables, Actions), then run this workflow again."
+            exit 1
+          fi
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --retry 3 --max-time 30 --request POST "$HOOK") || {
+            echo "::error title=The site was not redeployed::Could not reach the Deploy Hook (curl exit $?). Check the VERCEL_DEPLOY_HOOK_URL secret."
+            exit 1
+          }
+          if [ "${status:0:1}" != 2 ]; then
+            echo "::error title=The site was not redeployed::The Deploy Hook answered HTTP $status. It may have been deleted in Vercel; create a new one and update VERCEL_DEPLOY_HOOK_URL."
+            exit 1
+          fi
+          echo "Vercel accepted the deployment."

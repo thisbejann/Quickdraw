@@ -1,6 +1,6 @@
 # Quickdraw website
 
-The landing page for Quickdraw: Vite, React, TypeScript and Tailwind v4. It builds to a static `dist/`. Needs Node 22 or later.
+The website of Quickdraw, a landing page and a changelog: Vite, React, TypeScript and Tailwind v4. It builds to a static `dist/`. Needs Node 22 or later.
 
 ```sh
 npm ci
@@ -10,16 +10,24 @@ npm run preview   # serves dist/
 npm test          # node:test tests for the release logic
 ```
 
-## The download mirror
+## The download mirror and the release data
 
 `scripts/fetch-release.mjs` runs before every `npm run build`. It:
 
-1. reads the latest published release of `thisbejann/Quickdraw` from the GitHub API (drafts and prereleases are refused);
+1. reads the latest published release of `thisbejann/Quickdraw` from the GitHub API (drafts and prereleases are refused), and the list of all releases;
 2. downloads its `Quickdraw.exe` into `public/`, so the site serves it at `/Quickdraw.exe`;
 3. computes the SHA256 and checks it, and the size, against what GitHub reports;
-4. writes `src/release.json` (version, date, SHA256, size, release page) that the page shows.
+4. writes `src/release.json` (version, date, SHA256, size, release page) that the landing page shows;
+5. writes `src/releases.json` (every published release with its notes, newest first) for `/changelog`;
+6. writes `public/version.json`, served at `/version.json` for programs:
 
-Both outputs are generated and git-ignored. If anything fails (no release, no asset, no digest from GitHub, download error, digest mismatch), it prints why, deletes any half-made output and exits 1, so no page ships without a checked download. `npm run dev` reuses an existing download.
+   ```json
+   { "version": "1.4.0", "publishedAt": "…", "url": "https://quickdraw-kappa.vercel.app/Quickdraw.exe", "sha256": "…" }
+   ```
+
+   The host in `url` is `SITE_URL` in `scripts/release-lib.mjs`; change it there if the site moves.
+
+The outputs are generated and git-ignored. If anything fails (no release, no asset, no digest from GitHub, download error, digest mismatch), it prints why, deletes any half-made output and exits 1, so no page ships without a checked download. `npm run dev` reuses an existing download.
 
 | Variable | Use |
 | --- | --- |
@@ -29,7 +37,13 @@ Both outputs are generated and git-ignored. If anything fails (no release, no as
 
 The pure logic (picking the asset, checking digest and size, formatting) is in `scripts/release-lib.mjs`.
 
-## The page
+## Pages
+
+Each page is an HTML file beside `package.json` with its own entry in `src/`, listed in `vite.config.ts`. `vercel.json` serves `changelog.html` at `/changelog`. To add a page that is read rather than played with, render a `Page` (`src/components/Page.tsx`: bar, title, scrolling column, same sky) with `render` from `src/render.tsx`.
+
+The changelog renders GitHub's Markdown with `react-markdown` (`Notes.tsx`), which drops raw HTML and script links.
+
+## The landing page
 
 One dark screen with no scrolling. Everything that isn't the pitch opens in a panel (`src/components/Panel.tsx`).
 
@@ -49,7 +63,15 @@ It shows version 1.4.0. Record it again when the Wheel's look changes.
 - Root Directory: `site/`
 - Build Command: `npm run build`
 - Output Directory: `dist`
-- Ignored Build Step: `git diff --quiet HEAD^ HEAD ./`, so commits outside `site/` don't deploy
+- Ignored Build Step: `ignoreCommand` in `vercel.json` (it wins over the dashboard). Every production build runs, so a Deploy Hook on a commit outside `site/` isn't skipped. Previews are skipped when `site/` didn't change.
 - Set `GITHUB_TOKEN` as an environment variable.
 
 The project is `quickdraw`, live at https://quickdraw-kappa.vercel.app.
+
+## Redeploy on release
+
+Publishing a release runs `.github/workflows/redeploy-site.yml`, which calls a Vercel Deploy Hook. Setup, once:
+
+1. Vercel, project `quickdraw`, Settings → Git → Deploy Hooks: create a hook for branch `main`.
+2. Store its URL as the repository secret `VERCEL_DEPLOY_HOOK_URL` (GitHub Settings → Secrets and variables → Actions, or `gh secret set VERCEL_DEPLOY_HOOK_URL`, which asks for the value). Anyone who has the URL can trigger deploys.
+3. Check it with Actions → redeploy site → Run workflow.
