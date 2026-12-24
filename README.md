@@ -12,8 +12,6 @@ You need 64-bit Windows 11, or Windows 10 version 1903 or later. Nothing else ha
 2. Move it to a folder where it can stay.
 3. Run it. An icon appears in the notification area, near the clock. It may be behind the **^** arrow.
 
-Quickdraw used to be called GTAltTab. To upgrade, quit GTAltTab from its icon, then run `Quickdraw.exe`. It keeps your Pins and settings, and its **Start with Windows** entry.
-
 Right-click the icon for these options. Double-clicking it opens the Settings window:
 
 | Option | What it does |
