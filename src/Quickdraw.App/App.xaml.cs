@@ -112,18 +112,18 @@ public partial class App : Application
 
         SettingToggle[] toggles =
         [
-            new SettingToggle("Enabled", () => _settings.Enabled, enabled =>
+            new SettingToggle("Enabled", "Use the Wheel when you press Alt+Tab.", () => _settings.Enabled, enabled =>
             {
                 if (_hook is not null)
                     _hook.Enabled = enabled;
                 SaveSettings(_settings with { Enabled = enabled });
             }),
-            new SettingToggle("Mute sounds", () => _settings.Muted, muted =>
+            new SettingToggle("Mute sounds", "The Wheel opens and switches silently.", () => _settings.Muted, muted =>
             {
                 sounds.Muted = muted;
                 SaveSettings(_settings with { Muted = muted });
             }),
-            new SettingToggle("Start with Windows", StartupEntry.IsOn, StartupEntry.Set),
+            new SettingToggle("Start with Windows", "Quickdraw is ready when you sign in.", StartupEntry.IsOn, StartupEntry.Set),
         ];
         _toggles = [.. toggles.Select(WithWindowRefresh)];
         _tray = new TrayIcon(Shutdown, ShowSettings, _toggles);

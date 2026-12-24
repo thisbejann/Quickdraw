@@ -1,0 +1,241 @@
+<Window x:Class="Quickdraw.App.SettingsWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Quickdraw Settings"
+        Width="460" ResizeMode="CanMinimize" ShowInTaskbar="True" WindowStartupLocation="Manual"
+        Background="#18191B" UseLayoutRounding="True"
+        FontFamily="pack://application:,,,/Fonts/#Quickdraw Text, Segoe UI" FontWeight="Medium">
+    <!-- The content covers the title bar. The 1 px of glass keeps Windows' shadow and rounded corners. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Muted, Faint, NearBlack and Light are the Wheel's colours, from WheelView. -->
+        <SolidColorBrush x:Key="Muted" Color="#C3C7CD" />
+        <SolidColorBrush x:Key="Faint" Color="#9A9FA6" />
+        <SolidColorBrush x:Key="NearBlack" Color="#151616" />
+        <SolidColorBrush x:Key="Light" Color="#DEE4E8" />
+        <SolidColorBrush x:Key="Card" Color="#222426" />
+        <SolidColorBrush x:Key="Hover" Color="#2D3033" />
+        <SolidColorBrush x:Key="Rail" Color="#44484C" />
+        <SolidColorBrush x:Key="Outline" Color="#8A8F96" />
+
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Help" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="18" />
+            <Setter Property="Foreground" Value="{StaticResource Faint}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Card}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="20,18" />
+        </Style>
+
+        <Style x:Key="FocusRing">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="-6" BorderBrush="White" BorderThickness="2" CornerRadius="8" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The whole row is the click target, with the switch at its right edge. -->
+        <Style x:Key="SwitchRow" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Label}" Text="{Binding Text, Mode=OneTime}" />
+                            <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0" Text="{Binding Help, Mode=OneTime}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent">
+                            <Grid DockPanel.Dock="Right" Width="40" Height="22" Margin="24,0,0,0" VerticalAlignment="Center">
+                                <Border x:Name="Off" CornerRadius="11" BorderThickness="1.5" BorderBrush="{StaticResource Outline}" />
+                                <Border x:Name="On" CornerRadius="11" Background="{StaticResource Light}" Visibility="Hidden" />
+                                <Ellipse x:Name="Knob" Width="12" Height="12" Margin="5,0,0,0" HorizontalAlignment="Left" Fill="{StaticResource Muted}">
+                                    <Ellipse.RenderTransform>
+                                        <TranslateTransform x:Name="Slide" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Off" Property="BorderBrush" Value="White" />
+                                <Setter TargetName="On" Property="Background" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="On" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Knob" Property="Fill" Value="{StaticResource NearBlack}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X" To="18" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Slide" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RailPart" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Grid Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Background="{TemplateBinding Background}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SensitivitySlider" TargetType="Slider">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Background="{StaticResource Light}" Style="{StaticResource RailPart}" />
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Background="{StaticResource Rail}" Style="{StaticResource RailPart}" />
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Focusable="False">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Ellipse Width="18" Height="18" Fill="White" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="QuietButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Muted}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Body" Background="Transparent" CornerRadius="6" Padding="10,5">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Body" Property="Background" Value="{StaticResource Hover}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Its Content is the glyph's outline. Like Windows' own, it is not a tab stop. -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Body" Background="Transparent">
+                            <Path Data="{TemplateBinding Content}" Stroke="{StaticResource Muted}" StrokeThickness="1.2"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Body" Property="Background" Value="{StaticResource Hover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel x:Name="Root">
+        <DockPanel Height="40">
+            <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" AutomationProperties.Name="Close" Click="OnClose">
+                <PathGeometry Figures="M0,0 L10,10 M10,0 L0,10" />
+            </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" AutomationProperties.Name="Minimize" Click="OnMinimize">
+                <PathGeometry Figures="M0,0 H10" />
+            </Button>
+            <Path x:Name="Mark" Width="18" Height="18" Margin="14,0,0,0" Stretch="Uniform" Fill="{StaticResource Light}" />
+            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="Quickdraw" />
+        </DockPanel>
+
+        <StackPanel Margin="24,12,24,24">
+            <TextBlock Margin="4,0,0,20" FontFamily="pack://application:,,,/Fonts/#Quickdraw Name, Segoe UI" FontSize="24" FontWeight="ExtraBold"
+                       Foreground="White" Text="Settings" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel x:Name="Toggles" />
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock x:Name="SensitivityValue" DockPanel.Dock="Right" Style="{StaticResource Label}" MinWidth="42" TextAlignment="Right"
+                                   Typography.NumeralAlignment="Tabular" />
+                        <Button x:Name="Reset" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,-6,4,-6"
+                                AutomationProperties.Name="Reset Sensitivity" Click="OnReset" Content="Reset" />
+                        <TextBlock Style="{StaticResource Label}" Text="Sensitivity" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Help}" Margin="0,2,0,12" Text="How far you move the mouse to pick an app." />
+                    <Slider x:Name="SensitivitySlider" Style="{StaticResource SensitivitySlider}" AutomationProperties.Name="Sensitivity"
+                            TickFrequency="10" SmallChange="10" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" />
+                    <Grid Margin="0,4,0,0">
+                        <TextBlock Style="{StaticResource Help}" Text="Slower" />
+                        <TextBlock Style="{StaticResource Help}" HorizontalAlignment="Right" Text="Faster" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </StackPanel>
+</Window>

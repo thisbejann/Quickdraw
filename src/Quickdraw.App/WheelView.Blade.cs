@@ -48,6 +48,20 @@ sealed partial class WheelView
             blade.Resting.Data = blade.Selected.Data = outline;
     }
 
+    /// <summary>The whole ring at rest as one shape, for Quickdraw's mark.</summary>
+    internal static Geometry RingOutline()
+    {
+        var ring = new GeometryGroup();
+        for (var slot = 0; slot < WheelSession.SlotCount; slot++)
+        {
+            var blade = BladeOutline(BladeShape.Resting).Clone();
+            blade.Transform = new RotateTransform(slot * BladeShape.SlotAngle, Center, Center);
+            ring.Children.Add(blade);
+        }
+
+        return Frozen(ring);
+    }
+
     static Geometry BladeOutline(BladeShape shape)
     {
         static Point Corner(Polar corner) => At(corner.Radius, corner.Degrees);
