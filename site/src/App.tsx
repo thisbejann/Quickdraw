@@ -1,6 +1,5 @@
 import { formatSize } from '../scripts/release-lib.mjs';
-import { APPS } from './apps';
-import { blade } from './components/Blades';
+import { Bar } from './components/Bar';
 import Dial from './components/Dial';
 import { Landscape } from './components/Landscape';
 import { usePanel } from './components/Panel';
@@ -12,14 +11,11 @@ export default function App() {
   const { show, panel } = usePanel();
   return (
     <>
-      <header className="bar">
-        <a href="/" className="mark"><svg viewBox="-180 -180 360 360" aria-hidden="true">{APPS.map((app, i) => <path key={app.name} d={blade(i, 70)} />)}</svg>Quickdraw</a>
-        <nav aria-label="Page">
-          <button type="button" onClick={() => show('how')}>How it works</button>
-          <button type="button" onClick={() => show('keys')}>Keys</button>
-          <a href={REPO}>GitHub</a>
-        </nav>
-      </header>
+      <Bar>
+        <button type="button" onClick={() => show('how')}>How it works</button>
+        <button type="button" onClick={() => show('keys')}>Keys</button>
+        <a className="wide" href={REPO}>GitHub</a>
+      </Bar>
       <main className="scene">
         <Landscape />
         <div className="words">
@@ -28,6 +24,7 @@ export default function App() {
           <div className="get-it">
             <a href="/Quickdraw.exe" download className="download" onClick={() => show('file')}>Download for Windows</a>
             <button type="button" className="link" onClick={() => show('file')}>Version {release.version}, {formatSize(release.size)}</button>
+            <a className="link" href="/changelog">What’s new</a>
           </div>
         </div>
         <Dial />
