@@ -18,7 +18,7 @@ const KEYS: [ReactNode, string][] = [
   [<><Key>Tab</Key><Key>Shift</Key></>, 'Tab selects the next app. With Shift, the previous one.'],
   [<><Mouse part="wheel" /><Key>↑</Key><Key>↓</Key></>, 'Move between the app’s windows.'],
   [<><Key>Q</Key><Key>E</Key></>, 'Change page. The left and right arrows do the same.'],
-  [<Mouse part="right" />, 'Pin the app. On the Pinned page, unpin it.'],
+  [<Mouse part="right" />, 'Pin the app. On the Pinned Page, unpin it.'],
   [<Mouse part="left" />, 'Switch, the same as letting go of Alt.'],
   [<Key>Esc</Key>, 'Close the Wheel and stay where you are.'],
 ];

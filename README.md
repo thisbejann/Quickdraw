@@ -24,6 +24,12 @@ Right-click the icon for these options. Double-clicking it opens the Settings wi
 | **Start with Windows** | Starts Quickdraw when you sign in. If you move the `.exe`, turn this on again |
 | **Exit** | Quits Quickdraw |
 
+## Update and uninstall
+
+To update, choose **Exit** from the icon's menu, replace `Quickdraw.exe` with the new one, and run it. Your Pins and settings stay, in `%LOCALAPPDATA%\Quickdraw`. If the new file is in a different place, turn on **Start with Windows** again.
+
+To uninstall, turn off **Start with Windows**, choose **Exit**, and delete `Quickdraw.exe`. To remove your Pins and settings too, delete the folder `%LOCALAPPDATA%\Quickdraw`.
+
 ## Controls
 
 Tap Alt+Tab quickly to go back to the previous app without opening the wheel. Hold it to open the wheel, then keep holding Alt:
