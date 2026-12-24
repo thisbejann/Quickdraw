@@ -8,7 +8,7 @@ Quickdraw replaces Alt+Tab on Windows with a wheel, like the weapon wheel in a g
 
 You need 64-bit Windows 11, or Windows 10 version 1903 or later. Nothing else has to be installed.
 
-1. Download `Quickdraw.exe` from the [latest release](https://github.com/thisbejann/Quickdraw/releases/latest).
+1. Download `Quickdraw.exe` from the [website](https://quickdraw-kappa.vercel.app) or the [latest release](https://github.com/thisbejann/Quickdraw/releases/latest). It's the same file.
 2. Move it to a folder where it can stay.
 3. Run it. An icon appears in the notification area, near the clock. It may be behind the **^** arrow.
 

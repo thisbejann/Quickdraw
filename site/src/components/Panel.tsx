@@ -33,7 +33,6 @@ const PANELS: Record<PanelName, { title: string; body: ReactNode }> = {
           <li><span className="caps"><Key>Alt</Key></span><b>Let go</b><p>That app comes to the front.</p></li>
         </ol>
         <WheelMedia />
-        <p>This is version {release.version}, the one you download today. The Wheel drawn on this page has a new look that isn’t in it yet. The controls are the same.</p>
       </>
     ),
   },
