@@ -51,6 +51,32 @@ export function buildReleaseInfo(release, sha256, bytes) {
   };
 }
 
+/** The site's public address. version.json is read by programs, so its download URL has to be absolute. */
+export const SITE_URL = 'https://quickdraw-kappa.vercel.app';
+
+/** public/version.json: what a program needs to tell whether it is out of date and to check what it downloads. */
+export function buildVersionInfo({ version, publishedAt, sha256 }) {
+  return { version, publishedAt, url: `${SITE_URL}/${ASSET_NAME}`, sha256 };
+}
+
+/** src/releases.json: every published release for the changelog page, newest first. */
+export function buildChangelog(releases) {
+  if (!Array.isArray(releases)) throw new ReleaseError('The release API returned no list of releases.');
+  return releases
+    // GitHub lists drafts to a token that can write to the repository.
+    .filter((r) => !r.draft)
+    .map((r) => ({
+      tag: r.tag_name,
+      version: String(r.tag_name).replace(/^v/i, ''),
+      publishedAt: r.published_at,
+      prerelease: Boolean(r.prerelease),
+      url: r.html_url,
+      // GitHub's generated notes carry an HTML comment about their configuration.
+      notes: String(r.body ?? '').replace(/<!--[\s\S]*?-->/g, '').replace(/\r\n/g, '\n').trim(),
+    }))
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+}
+
 export function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1000 * 1024) return `${Math.round(bytes / 1024)} KB`;

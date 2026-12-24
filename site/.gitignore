@@ -5,3 +5,5 @@ dist/
 public/Quickdraw.exe
 public/Quickdraw.exe.part
 src/release.json
+src/releases.json
+public/version.json
