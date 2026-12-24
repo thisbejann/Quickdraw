@@ -1,10 +1,12 @@
 namespace Quickdraw.Core;
 
 /// <summary>Preferences remembered across restarts.</summary>
+/// <param name="Muted">The Wheel makes no sounds.</param>
+/// <param name="Enabled">Quickdraw takes over Alt+Tab.</param>
+/// <param name="Sensitivity">What each mouse movement is multiplied by before it moves the Wheel's pointer.</param>
 public sealed record AppSettings(
     bool Muted = false, bool Enabled = true, double Sensitivity = AppSettings.DefaultSensitivity)
 {
-    /// <summary>Sensitivity is what each mouse movement is multiplied by before it moves the Wheel's pointer.</summary>
     public const double MinSensitivity = 0.5;
     public const double MaxSensitivity = 2.0;
     public const double DefaultSensitivity = 1.0;
