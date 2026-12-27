@@ -2,7 +2,7 @@ namespace Quickdraw.Core.Tests;
 
 public class ShutterTests
 {
-    static Shutter At(double milliseconds) => Shutter.At(TimeSpan.FromMilliseconds(milliseconds));
+    static Shutter At(double milliseconds) => Shutter.At(TimeSpan.FromMilliseconds(milliseconds), Shutter.DurationAt(1));
 
     [Theory]
     [InlineData(-50)]
@@ -30,9 +30,29 @@ public class ShutterTests
         Assert.Equal(1, shutter.Backdrop);
     }
 
-    [Fact]
-    public void Duration_Is200Milliseconds() =>
-        Assert.Equal(TimeSpan.FromMilliseconds(200), Shutter.Duration);
+    [Theory]
+    [InlineData(0.5, 400)]
+    [InlineData(1, 200)]
+    [InlineData(2, 100)]
+    public void DurationAt_IsInInverseToSpeed(double speed, double milliseconds) =>
+        Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), Shutter.DurationAt(speed));
+
+    [Theory]
+    [InlineData(0.5)]
+    [InlineData(2)]
+    public void At_AnotherSpeed_ShowsTheSameOpeningSoonerOrLater(double speed)
+    {
+        for (var milliseconds = 0; milliseconds <= 200; milliseconds += 10)
+        {
+            var normal = At(milliseconds);
+            var scaled = Shutter.At(TimeSpan.FromMilliseconds(milliseconds / speed), Shutter.DurationAt(speed));
+
+            Assert.Equal(normal.Blade.InnerRadius, scaled.Blade.InnerRadius, 6);
+            Assert.Equal(normal.Blade.Twist, scaled.Blade.Twist, 6);
+            Assert.Equal(normal.Contents, scaled.Contents, 6);
+            Assert.Equal(normal.Backdrop, scaled.Backdrop, 6);
+        }
+    }
 
     [Fact]
     public void At_WhileOpening_TheHubOnlyGrowsAndTheTwistOnlyUnwinds()

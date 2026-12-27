@@ -168,8 +168,8 @@ sealed partial class WheelView
     /// </summary>
     void ShowThumbnailsWhenOpen(TimeSpan now)
     {
-        // Render runs before ShowOnCursorMonitor on a reopen, while _cloaked, _animate and _openedAt still describe the last open.
-        if (!_thumbnailsDue || !IsVisible || _cloaked || SinceOpened(now) < Shutter.Duration
+        // Render runs before ShowOnCursorMonitor on a reopen, while _cloaked, _animate, _openDuration and _openedAt still describe the last open.
+        if (!_thumbnailsDue || !IsVisible || _cloaked || SinceOpened(now) < _openDuration
             || PresentationSource.FromVisual(this)?.CompositionTarget is not { } target)
             return;
 

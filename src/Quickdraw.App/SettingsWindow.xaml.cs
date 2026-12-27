@@ -6,31 +6,25 @@ using Quickdraw.Core;
 
 namespace Quickdraw.App;
 
-/// <summary>An ordinary window in the Wheel's colours and fonts, with a switch per on/off setting and a slider for
-/// Sensitivity. Each change applies and saves at once.</summary>
+/// <summary>An ordinary window in the Wheel's colours and fonts, with a switch per on/off setting and a slider each
+/// for Sensitivity and Animation speed. Each change applies and saves at once.</summary>
 sealed partial class SettingsWindow : Window
 {
     const double RowGap = 20;
 
     readonly List<(CheckBox Box, SettingToggle Toggle)> _rows = [];
-    readonly Func<double> _sensitivity;
-    readonly Action<double> _setSensitivity;
+    readonly List<(Slider Slider, TextBlock Value, Button Reset, SettingSlider Setting)> _sliders = [];
     bool _refreshing;
 
-    public SettingsWindow(IReadOnlyList<SettingToggle> toggles, Func<double> sensitivity, Action<double> setSensitivity)
+    public SettingsWindow(IReadOnlyList<SettingToggle> toggles, SettingSlider sensitivity, SettingSlider animationSpeed)
     {
-        _sensitivity = sensitivity;
-        _setSensitivity = setSensitivity;
-
         InitializeComponent();
         Mark.Data = WheelView.RingOutline();
         foreach (var toggle in toggles)
             AddRow(toggle);
 
-        // As percentages.
-        SensitivitySlider.Minimum = AppSettings.MinSensitivity * 100;
-        SensitivitySlider.Maximum = AppSettings.MaxSensitivity * 100;
-        SensitivitySlider.ValueChanged += (_, e) => ChangeSensitivity(e.NewValue / 100);
+        SetUpSlider(SensitivitySlider, SensitivityValue, SensitivityReset, sensitivity);
+        SetUpSlider(AnimationSpeedSlider, AnimationSpeedValue, AnimationSpeedReset, animationSpeed);
 
         Refresh();
         Activated += (_, _) => Refresh();
@@ -47,10 +41,14 @@ sealed partial class SettingsWindow : Window
         foreach (var (box, toggle) in _rows)
             box.IsChecked = toggle.IsOn();
 
-        var percent = Math.Round(_sensitivity() * 100);
-        SensitivitySlider.Value = percent;
-        SensitivityValue.Text = FormattableString.Invariant($"{percent}%");
-        Reset.Visibility = percent == AppSettings.DefaultSensitivity * 100 ? Visibility.Hidden : Visibility.Visible;
+        foreach (var (slider, value, reset, setting) in _sliders)
+        {
+            var percent = Math.Round(setting.Get() * 100);
+            slider.Value = percent;
+            value.Text = FormattableString.Invariant($"{percent}%");
+            reset.Visibility = percent == setting.Default * 100 ? Visibility.Hidden : Visibility.Visible;
+        }
+
         _refreshing = false;
     }
 
@@ -76,6 +74,21 @@ sealed partial class SettingsWindow : Window
         _rows.Add((box, toggle));
     }
 
+    /// <summary>The slider works in percentages, the setting in multiples.</summary>
+    void SetUpSlider(Slider slider, TextBlock value, Button reset, SettingSlider setting)
+    {
+        slider.Minimum = setting.Min * 100;
+        slider.Maximum = setting.Max * 100;
+        slider.ValueChanged += (_, e) => OnChanged(setting, e.NewValue / 100);
+        reset.Click += (_, _) =>
+        {
+            // The button hides at the default, so the keyboard focus has to go somewhere.
+            slider.Focus();
+            OnChanged(setting, setting.Default);
+        };
+        _sliders.Add((slider, value, reset, setting));
+    }
+
     void OnChanged(SettingToggle toggle, bool value)
     {
         if (_refreshing)
@@ -84,20 +97,13 @@ sealed partial class SettingsWindow : Window
         toggle.Set(value);
     }
 
-    void ChangeSensitivity(double value)
+    void OnChanged(SettingSlider setting, double value)
     {
         if (_refreshing)
             return;
 
-        _setSensitivity(value);
+        setting.Set(value);
         Refresh();
-    }
-
-    void OnReset(object sender, RoutedEventArgs e)
-    {
-        // The button hides at the default, so the keyboard focus has to go somewhere.
-        SensitivitySlider.Focus();
-        ChangeSensitivity(AppSettings.DefaultSensitivity);
     }
 
     void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

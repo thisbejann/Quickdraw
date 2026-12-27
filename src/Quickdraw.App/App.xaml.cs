@@ -99,7 +99,8 @@ public partial class App : Application
         _settings = AppSettings.Load(_settingsPath);
         var sounds = new SoundBoard(_settings.Muted);
         _activations = ActivationHook.TryInstall(_recent);
-        _wheel = new WheelController(sounds, TakeSnapshot, PinFile.Load(_pinsPath), () => _settings.Sensitivity);
+        _wheel = new WheelController(
+            sounds, TakeSnapshot, PinFile.Load(_pinsPath), () => _settings.Sensitivity, () => _settings.AnimationSpeed);
         _wheel.PinsChanged += SavePins;
         _hook = KeyHook.TryInstall(
             _wheel.OnTab, _wheel.OnEscape, _wheel.OnCycleWindow, _wheel.OnStepPage, _wheel.OnAltReleased);
@@ -150,8 +151,14 @@ public partial class App : Application
         {
             _settingsWindow = new SettingsWindow(
                 _toggles,
-                () => _settings.Sensitivity,
-                sensitivity => SaveSettings(_settings with { Sensitivity = sensitivity }));
+                new SettingSlider(
+                    AppSettings.MinSensitivity, AppSettings.MaxSensitivity, AppSettings.DefaultSensitivity,
+                    () => _settings.Sensitivity,
+                    sensitivity => SaveSettings(_settings with { Sensitivity = sensitivity })),
+                new SettingSlider(
+                    AppSettings.MinAnimationSpeed, AppSettings.MaxAnimationSpeed, AppSettings.DefaultAnimationSpeed,
+                    () => _settings.AnimationSpeed,
+                    speed => SaveSettings(_settings with { AnimationSpeed = speed })));
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
             _settingsWindow.Show();
             return;
