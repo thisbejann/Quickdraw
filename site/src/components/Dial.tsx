@@ -24,7 +24,7 @@ function useEased(goal: number) {
 /** Each blade's outline as a CSS polygon. Browsers don't blur the backdrop inside an SVG clip path. */
 const OUTLINES = APPS.map((_, i) => `polygon(${outline(i, 90).map((p) => `${(50 + p.x / 3.6).toFixed(2)}% ${(50 + p.y / 3.6).toFixed(2)}%`).join()})`);
 
-/** A Wheel to try, rising from the bottom edge. Pointing at a blade selects it, and clicking turns it to the top. */
+/** A Wheel to try, as large as the room it gets. Pointing at a blade selects it, and clicking turns it to the top. */
 export default function Dial() {
   const dial = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(1);
@@ -66,19 +66,23 @@ export default function Dial() {
   };
 
   return (
-    <div
-      className="dial" ref={dial} tabIndex={0} role="listbox" aria-activedescendant={`slot-${selected}`}
-      aria-label="The Wheel. Left and right arrows choose an app, up and down choose its window."
-      onPointerMove={aim} onPointerDown={aim} onKeyDown={onKeyDown}
-      onPointerUp={(e) => {
-        const slot = aim(e);
-        if (slot !== null) face(slot);
-      }}
-    >
-      <div className="frosting" style={{ rotate: `${turn}deg` }}>{OUTLINES.map((clipPath) => <div key={clipPath} className="frost" style={{ clipPath }} />)}</div>
-      <GlassBlades turn={turn} />
-      <Blades selected={selected} turn={turn} idPrefix="slot" />
-      <div className="readout" aria-live="polite"><strong>{app.name}</strong>{app.windows > 1 && <span>{win + 1} of {app.windows}</span>}</div>
+    <div className="stage">
+      <div className="wheel">
+        <div
+          className="dial" ref={dial} tabIndex={0} role="listbox" aria-activedescendant={`slot-${selected}`}
+          aria-label="The Wheel. Left and right arrows choose an app, up and down choose its window."
+          onPointerMove={aim} onPointerDown={aim} onKeyDown={onKeyDown}
+          onPointerUp={(e) => {
+            const slot = aim(e);
+            if (slot !== null) face(slot);
+          }}
+        >
+          <div className="frosting" style={{ rotate: `${turn}deg` }}>{OUTLINES.map((clipPath) => <div key={clipPath} className="frost" style={{ clipPath }} />)}</div>
+          <GlassBlades turn={turn} />
+          <Blades selected={selected} turn={turn} idPrefix="slot" />
+        </div>
+        <div className="readout" aria-live="polite"><strong>{app.name}</strong>{app.windows > 1 && <span>{win + 1} of {app.windows}</span>}</div>
+      </div>
     </div>
   );
 }
