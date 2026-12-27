@@ -122,6 +122,28 @@
             </Setter>
         </Style>
 
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="MinWidth" Value="10" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Margin="2" CornerRadius="3" Background="{StaticResource Rail}" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="PercentSlider" TargetType="Slider">
             <Setter Property="Height" Value="24" />
             <Setter Property="Cursor" Value="Hand" />
@@ -198,8 +220,8 @@
         </Style>
     </Window.Resources>
 
-    <StackPanel x:Name="Root">
-        <DockPanel Height="40">
+    <DockPanel x:Name="Root">
+        <DockPanel DockPanel.Dock="Top" Height="40">
             <Button DockPanel.Dock="Right" Style="{StaticResource CaptionButton}" AutomationProperties.Name="Close" Click="OnClose">
                 <PathGeometry Figures="M0,0 L10,10 M10,0 L0,10" />
             </Button>
@@ -210,51 +232,54 @@
             <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="Quickdraw" />
         </DockPanel>
 
-        <StackPanel Margin="24,12,24,24">
-            <TextBlock Margin="4,0,0,20" FontFamily="pack://application:,,,/Fonts/#Quickdraw Name, Segoe UI" FontSize="24" FontWeight="ExtraBold"
-                       Foreground="White" Text="Settings" />
+        <!-- Scrolls only when the screen is too short for the whole window. -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="24,12,24,24">
+                <TextBlock Margin="4,0,0,20" FontFamily="pack://application:,,,/Fonts/#Quickdraw Name, Segoe UI" FontSize="24" FontWeight="ExtraBold"
+                           Foreground="White" Text="Settings" />
 
-            <Border Style="{StaticResource CardBorder}">
-                <StackPanel x:Name="Toggles" />
-            </Border>
+                <Border Style="{StaticResource CardBorder}">
+                    <StackPanel x:Name="Toggles" />
+                </Border>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
-                <StackPanel>
-                    <DockPanel>
-                        <TextBlock x:Name="SensitivityValue" DockPanel.Dock="Right" Style="{StaticResource Label}" MinWidth="42" TextAlignment="Right"
-                                   Typography.NumeralAlignment="Tabular" />
-                        <Button x:Name="SensitivityReset" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,-6,4,-6"
-                                AutomationProperties.Name="Reset Sensitivity" Content="Reset" />
-                        <TextBlock Style="{StaticResource Label}" Text="Sensitivity" />
-                    </DockPanel>
-                    <TextBlock Style="{StaticResource Help}" Margin="0,2,0,12" Text="How far you move the mouse to pick an app." />
-                    <Slider x:Name="SensitivitySlider" Style="{StaticResource PercentSlider}" AutomationProperties.Name="Sensitivity"
-                            TickFrequency="10" SmallChange="10" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" />
-                    <Grid Margin="0,4,0,0">
-                        <TextBlock Style="{StaticResource Help}" Text="Slower" />
-                        <TextBlock Style="{StaticResource Help}" HorizontalAlignment="Right" Text="Faster" />
-                    </Grid>
-                </StackPanel>
-            </Border>
+                <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock x:Name="SensitivityValue" DockPanel.Dock="Right" Style="{StaticResource Label}" MinWidth="42" TextAlignment="Right"
+                                       Typography.NumeralAlignment="Tabular" />
+                            <Button x:Name="SensitivityReset" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,-6,4,-6"
+                                    AutomationProperties.Name="Reset Sensitivity" Content="Reset" />
+                            <TextBlock Style="{StaticResource Label}" Text="Sensitivity" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Help}" Margin="0,2,0,12" Text="How far you move the mouse to pick an app." />
+                        <Slider x:Name="SensitivitySlider" Style="{StaticResource PercentSlider}" AutomationProperties.Name="Sensitivity"
+                                TickFrequency="10" SmallChange="10" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" />
+                        <Grid Margin="0,4,0,0">
+                            <TextBlock Style="{StaticResource Help}" Text="Slower" />
+                            <TextBlock Style="{StaticResource Help}" HorizontalAlignment="Right" Text="Faster" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
-                <StackPanel>
-                    <DockPanel>
-                        <TextBlock x:Name="AnimationSpeedValue" DockPanel.Dock="Right" Style="{StaticResource Label}" MinWidth="42" TextAlignment="Right"
-                                   Typography.NumeralAlignment="Tabular" />
-                        <Button x:Name="AnimationSpeedReset" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,-6,4,-6"
-                                AutomationProperties.Name="Reset Animation speed" Content="Reset" />
-                        <TextBlock Style="{StaticResource Label}" Text="Animation speed" />
-                    </DockPanel>
-                    <TextBlock Style="{StaticResource Help}" Margin="0,2,0,12" Text="How fast the Wheel opens." />
-                    <Slider x:Name="AnimationSpeedSlider" Style="{StaticResource PercentSlider}" AutomationProperties.Name="Animation speed"
-                            TickFrequency="10" SmallChange="10" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" />
-                    <Grid Margin="0,4,0,0">
-                        <TextBlock Style="{StaticResource Help}" Text="Slower" />
-                        <TextBlock Style="{StaticResource Help}" HorizontalAlignment="Right" Text="Faster" />
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </StackPanel>
-    </StackPanel>
+                <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock x:Name="AnimationSpeedValue" DockPanel.Dock="Right" Style="{StaticResource Label}" MinWidth="42" TextAlignment="Right"
+                                       Typography.NumeralAlignment="Tabular" />
+                            <Button x:Name="AnimationSpeedReset" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,-6,4,-6"
+                                    AutomationProperties.Name="Reset Animation speed" Content="Reset" />
+                            <TextBlock Style="{StaticResource Label}" Text="Animation speed" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Help}" Margin="0,2,0,12" Text="How fast the Wheel opens." />
+                        <Slider x:Name="AnimationSpeedSlider" Style="{StaticResource PercentSlider}" AutomationProperties.Name="Animation speed"
+                                TickFrequency="10" SmallChange="10" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" />
+                        <Grid Margin="0,4,0,0">
+                            <TextBlock Style="{StaticResource Help}" Text="Slower" />
+                            <TextBlock Style="{StaticResource Help}" HorizontalAlignment="Right" Text="Faster" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </Window>

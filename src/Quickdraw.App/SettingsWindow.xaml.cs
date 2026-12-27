@@ -113,13 +113,20 @@ sealed partial class SettingsWindow : Window
     // In physical pixels, because the app is per-monitor DPI aware and the monitors may differ in scale.
     static void CenterOnCursorMonitor(nint hwnd)
     {
-        if (!CursorMonitor.TryGet(out _, out _, out var info) || !NativeMethods.GetWindowRect(hwnd, out var rect))
+        if (!CursorMonitor.TryGet(out _, out _, out var info))
             return;
 
+        // Moved there first, so its size is already in that monitor's scale when it is read.
         var work = info.Work;
-        var (x, y) = WindowPlacement.Center(
-            work.Left, work.Top, work.Right, work.Bottom, rect.Right - rect.Left, rect.Bottom - rect.Top);
         NativeMethods.SetWindowPos(
-            hwnd, 0, x, y, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder | NativeMethods.SwpNoActivate);
+            hwnd, 0, work.Left, work.Top, 0, 0, NativeMethods.SwpNoSize | NativeMethods.SwpNoZOrder | NativeMethods.SwpNoActivate);
+        if (!NativeMethods.GetWindowRect(hwnd, out var rect))
+            return;
+
+        var width = rect.Right - rect.Left;
+        var (x, y, height) = WindowPlacement.Center(
+            work.Left, work.Top, work.Right, work.Bottom, width, rect.Bottom - rect.Top);
+        NativeMethods.SetWindowPos(
+            hwnd, 0, x, y, width, height, NativeMethods.SwpNoZOrder | NativeMethods.SwpNoActivate);
     }
 }
