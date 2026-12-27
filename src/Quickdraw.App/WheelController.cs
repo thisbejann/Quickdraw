@@ -7,7 +7,7 @@ namespace Quickdraw.App;
 /// <summary>Runs the <see cref="WheelSession"/> and applies its effects to the view and the desktop.</summary>
 sealed class WheelController
 {
-    readonly WheelView _view = new();
+    readonly WheelView _view;
     readonly SoundBoard _sounds;
     readonly Func<IReadOnlyList<WindowInfo>> _snapshot;
     readonly Func<double> _sensitivity;
@@ -29,8 +29,13 @@ sealed class WheelController
     public event Action? FellBackToWindows;
 
     public WheelController(
-        SoundBoard sounds, Func<IReadOnlyList<WindowInfo>> snapshot, IReadOnlyList<Pin> pins, Func<double> sensitivity)
+        SoundBoard sounds,
+        Func<IReadOnlyList<WindowInfo>> snapshot,
+        IReadOnlyList<Pin> pins,
+        Func<double> sensitivity,
+        Func<double> animationSpeed)
     {
+        _view = new WheelView(animationSpeed);
         _sounds = sounds;
         _snapshot = snapshot;
         _pins = pins;

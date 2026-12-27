@@ -15,7 +15,7 @@ public sealed class AppSettingsTests : IDisposable
     [Fact]
     public void Save_ThenLoad_RoundTrips()
     {
-        var settings = new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.3);
+        var settings = new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.3, AnimationSpeed: 0.7);
 
         settings.Save(FilePath);
 
@@ -68,6 +68,19 @@ public sealed class AppSettingsTests : IDisposable
         File.WriteAllText(FilePath, $"{{\"Muted\":true,\"Sensitivity\":{saved}}}");
 
         Assert.Equal(new AppSettings(Muted: true, Sensitivity: loaded), AppSettings.Load(FilePath));
+    }
+
+    [Theory]
+    [InlineData("0", 0.5)]
+    [InlineData("0.5", 0.5)]
+    [InlineData("2", 2.0)]
+    [InlineData("50", 2.0)]
+    public void Load_AnimationSpeed_IsKeptInRange(string saved, double loaded)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, $"{{\"Muted\":true,\"AnimationSpeed\":{saved}}}");
+
+        Assert.Equal(new AppSettings(Muted: true, AnimationSpeed: loaded), AppSettings.Load(FilePath));
     }
 
     [Theory]

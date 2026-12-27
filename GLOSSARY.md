@@ -46,6 +46,10 @@ _Avoid_: swipe, aim
 How much a mouse movement moves the **Wheel**'s pointer. Higher Sensitivity leaves the **Hub**'s middle circle and reaches the rim with less hand movement.
 _Avoid_: speed, DPI, acceleration
 
+**Animation speed**:
+How fast the **Wheel** opens like a camera shutter, as a multiple of its normal 200 ms opening. It has no effect when Windows' animation effects are off, because the Wheel then opens at once.
+_Avoid_: duration, shutter speed
+
 **Page**:
 One set of eight **Slots** shown on the **Wheel** at a time: an **Apps Page** lists running **Apps**, most recently used first, and the **Pinned Page** lists **Pins**.
 _Avoid_: tab, view, ring
@@ -75,5 +79,5 @@ The grayed, blurred and dimmed picture of the screen behind the open **Wheel**.
 _Avoid_: background, blur
 
 **Settings window**:
-Quickdraw's one ordinary window, opened from the tray icon's **Settings…** item or by double-clicking the icon. It holds the same settings as the tray menu, plus **Sensitivity**, and each change applies and saves at once. It uses the **Wheel**'s fonts and greys, and the Wheel never lists it.
+Quickdraw's one ordinary window, opened from the tray icon's **Settings…** item or by double-clicking the icon. It holds the same settings as the tray menu, plus **Sensitivity** and **Animation speed**, and each change applies and saves at once. It uses the **Wheel**'s fonts and greys, and the Wheel never lists it.
 _Avoid_: preferences, options, dialog

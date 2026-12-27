@@ -51,6 +51,7 @@ sealed partial class WheelView : Window
     readonly FrameLog _openFrames = new();
     readonly FrameLog _fadeFrames = new();
     readonly MouseHook _mouseHook;
+    readonly Func<double> _animationSpeed;
 
     /// <summary>Changed every frame so WPF and the GPU keep presenting while the Wheel is open; idle, the first frames of a fade come a vsync late.</summary>
     readonly Rectangle _keepAlive = new() { Width = 1, Height = 1, Fill = Brushes.Black, Opacity = .01 };
@@ -64,6 +65,9 @@ sealed partial class WheelView : Window
 
     /// <summary>Windows' animation effects setting, as of the last open.</summary>
     bool _animate;
+
+    /// <summary>How long the opening takes at the Animation speed, as of the last open.</summary>
+    TimeSpan _openDuration;
 
     BladeShape _drawnShape;
     OpenSteps _openSteps;
@@ -91,8 +95,9 @@ sealed partial class WheelView : Window
     /// <summary>The mouse wheel turned: true when it turned up, toward the selected App's newer Windows.</summary>
     public event Action<bool>? Scrolled;
 
-    public WheelView()
+    public WheelView(Func<double> animationSpeed)
     {
+        _animationSpeed = animationSpeed;
         _mouseHook = new MouseHook(
             up => Dispatcher.BeginInvoke(DispatcherPriority.Send, () => Scrolled?.Invoke(up)),
             (dx, dy) => (_movedX, _movedY) = (_movedX + dx, _movedY + dy));
@@ -253,6 +258,7 @@ sealed partial class WheelView : Window
 
         _openSteps = new OpenSteps(dueAt, dispatchedAt, builtAt, Stopwatch.GetTimestamp(), bounds);
         _animate = NativeMethods.AnimationEffectsOn();
+        _openDuration = Shutter.DurationAt(_animationSpeed());
         _firstFrameRendered = false;
         SetCloaked(hwnd, true);
         Animate(_clock.Elapsed);
@@ -306,7 +312,7 @@ sealed partial class WheelView : Window
         {
             SetCloaked(new WindowInteropHelper(this).Handle, false);
             _openedAt = now;
-            _openFrames.Start("open", now + Shutter.Duration);
+            _openFrames.Start("open", now + _openDuration);
             // Opened cloaked, the Wheel was never hit-tested, so the cursor still has the shape the App below set.
             _mouseHook.Nudge(_hub);
             PerfLog.Write(_openSteps.Summary(Stopwatch.GetTimestamp()));
@@ -349,13 +355,13 @@ sealed partial class WheelView : Window
     /// and so is the warm-up, which nobody sees and which has to draw everything once.
     /// </summary>
     TimeSpan SinceOpened(TimeSpan now) =>
-        _warmingUp || !_animate ? Shutter.Duration
+        _warmingUp || !_animate ? _openDuration
         : _cloaked ? TimeSpan.Zero
         : now - _openedAt;
 
     void Animate(TimeSpan now)
     {
-        var shutter = Shutter.At(SinceOpened(now));
+        var shutter = Shutter.At(SinceOpened(now), _openDuration);
         ShapeBlades(shutter.Blade);
         _contents.Opacity = shutter.Contents;
         DimmedBackdrop.Opacity = shutter.Backdrop;

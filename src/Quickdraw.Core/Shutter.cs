@@ -38,22 +38,27 @@ public readonly record struct BladeShape(double InnerRadius, double Twist)
 /// <param name="Backdrop">The opacity of the dimmed Backdrop.</param>
 public readonly record struct Shutter(BladeShape Blade, double Contents, double Backdrop)
 {
-    public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(200);
+    static readonly TimeSpan NormalDuration = TimeSpan.FromMilliseconds(200);
 
-    static readonly TimeSpan ContentsStart = TimeSpan.FromMilliseconds(120);
+    /// <summary>How far through the opening, from 0 to 1, the contents start to fade in.</summary>
+    const double ContentsStart = .6;
+
     static readonly BladeShape Closed = new(7, 1.15 * 180 / Math.PI);
     static readonly CubicBezier Curve = new(.3, .4, .2, 1);
 
-    /// <summary>The look <paramref name="sinceOpened"/> after the Wheel became visible.</summary>
-    public static Shutter At(TimeSpan sinceOpened)
+    /// <summary>How long the opening takes at an Animation speed, where 2 is twice as fast as normal.</summary>
+    public static TimeSpan DurationAt(double speed) => TimeSpan.FromTicks((long)(NormalDuration.Ticks / speed));
+
+    /// <summary>The look <paramref name="sinceOpened"/> after the Wheel became visible, when opening takes <paramref name="duration"/>.</summary>
+    public static Shutter At(TimeSpan sinceOpened, TimeSpan duration)
     {
-        var progress = sinceOpened.DividedBy(Duration);
+        var progress = sinceOpened.DividedBy(duration);
         var left = 1 - Curve.Ease(progress);
         double Between(double closed, double resting) => resting + (closed - resting) * left;
         var blade = new BladeShape(
             Between(Closed.InnerRadius, BladeShape.RestingInnerRadius),
             Between(Closed.Twist, BladeShape.RestingTwist));
-        var contents = CubicBezier.EaseOut.Ease((sinceOpened - ContentsStart).DividedBy(Duration - ContentsStart));
+        var contents = CubicBezier.EaseOut.Ease((progress - ContentsStart) / (1 - ContentsStart));
         return new Shutter(blade, contents, CubicBezier.EaseOut.Ease(progress));
     }
 }
