@@ -24,7 +24,7 @@ function useEased(goal: number) {
 /** Each blade's outline as a CSS polygon. Browsers don't blur the backdrop inside an SVG clip path. */
 const OUTLINES = APPS.map((_, i) => `polygon(${outline(i, 90).map((p) => `${(50 + p.x / 3.6).toFixed(2)}% ${(50 + p.y / 3.6).toFixed(2)}%`).join()})`);
 
-/** A Wheel to try, as large as the room it gets. Pointing at a blade selects it, and clicking turns it to the top. */
+/** A Wheel to try, rising from the bottom edge. Pointing at a blade selects it, and clicking turns it to the top. */
 export default function Dial() {
   const dial = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(1);

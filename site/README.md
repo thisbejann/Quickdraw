@@ -55,9 +55,9 @@ The changelog renders GitHub's Markdown with `react-markdown` (`Notes.tsx`), whi
 
 ## The landing page
 
-One dark screen. It scrolls only on the smallest phones, where the words and the Wheel don't both fit. Everything that isn't the pitch opens in a panel (`src/components/Panel.tsx`).
+One dark screen. It scrolls only on the smallest phones, where the words and the Wheel's top don't both fit. Everything that isn't the pitch opens in a panel (`src/components/Panel.tsx`).
 
-The whole Wheel shows at every size. It fills the room the words leave (`.stage` in `index.css`): beside them when the window is wider than tall, under them otherwise.
+The Wheel rises from the bottom edge, and the same part of it (`--peek` in `index.css`) shows at every size: the top five blades and the selected app's name. It fills the room under the words.
 
 - **The Wheel** (`Dial.tsx`) follows the app's Blades look (#50): `Blades.tsx` has its geometry and `index.css` its colours. Change them here when they change in the app. `GlassBlades.tsx` draws the glass with three.js, loaded after the page; without WebGL the SVG blades show instead.
 - **The sample apps** in `src/apps.tsx` are made up. Don't use real app icons.
