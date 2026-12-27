@@ -11,7 +11,7 @@ export const Landscape = () => (
       <filter id="soft"><feGaussianBlur stdDeviation="3" /></filter>
       <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .5 0" /></filter>
     </defs>
-    <rect width="1600" height="1000" fill="url(#sky)" /><g fill="#dfeaf2">{STARS.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} opacity={o} />)}</g><rect width="1600" height="1000" fill="url(#sun)" /><circle cx="1250" cy="530" r="42" fill="#dfe8ee" />
+    <rect width="1600" height="1000" fill="url(#sky)" /><g fill="#dfeaf2">{STARS.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} opacity={o} />)}</g><g className="moon"><rect width="1600" height="1000" fill="url(#sun)" /><circle cx="1250" cy="530" r="42" fill="#dfe8ee" /></g>
     <path fill="url(#r0)" filter="url(#soft)" d="M0 640 130 590 240 612 390 520 500 560 610 500 760 590 900 560 1040 604 1190 548 1330 590 1460 530 1600 580V1000H0Z" />
     <path fill="url(#r1)" filter="url(#soft)" d="M0 660 160 640 300 560 420 616 560 640 700 590 850 660 1010 650 1160 690 1320 610 1450 640 1600 600V1000H0Z" />
     <path fill="url(#r2)" d="M0 700Q120 690 220 640T430 690 640 740 860 700 1080 750 1290 700 1460 680 1600 720V1000H0Z" />

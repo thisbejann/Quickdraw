@@ -66,19 +66,23 @@ export default function Dial() {
   };
 
   return (
-    <div
-      className="dial" ref={dial} tabIndex={0} role="listbox" aria-activedescendant={`slot-${selected}`}
-      aria-label="The Wheel. Left and right arrows choose an app, up and down choose its window."
-      onPointerMove={aim} onPointerDown={aim} onKeyDown={onKeyDown}
-      onPointerUp={(e) => {
-        const slot = aim(e);
-        if (slot !== null) face(slot);
-      }}
-    >
-      <div className="frosting" style={{ rotate: `${turn}deg` }}>{OUTLINES.map((clipPath) => <div key={clipPath} className="frost" style={{ clipPath }} />)}</div>
-      <GlassBlades turn={turn} />
-      <Blades selected={selected} turn={turn} idPrefix="slot" />
-      <div className="readout" aria-live="polite"><strong>{app.name}</strong>{app.windows > 1 && <span>{win + 1} of {app.windows}</span>}</div>
+    <div className="stage">
+      <div className="wheel">
+        <div
+          className="dial" ref={dial} tabIndex={0} role="listbox" aria-activedescendant={`slot-${selected}`}
+          aria-label="The Wheel. Left and right arrows choose an app, up and down choose its window."
+          onPointerMove={aim} onPointerDown={aim} onKeyDown={onKeyDown}
+          onPointerUp={(e) => {
+            const slot = aim(e);
+            if (slot !== null) face(slot);
+          }}
+        >
+          <div className="frosting" style={{ rotate: `${turn}deg` }}>{OUTLINES.map((clipPath) => <div key={clipPath} className="frost" style={{ clipPath }} />)}</div>
+          <GlassBlades turn={turn} />
+          <Blades selected={selected} turn={turn} idPrefix="slot" />
+        </div>
+        <div className="readout" aria-live="polite"><strong>{app.name}</strong>{app.windows > 1 && <span>{win + 1} of {app.windows}</span>}</div>
+      </div>
     </div>
   );
 }
