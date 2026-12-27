@@ -15,7 +15,7 @@ public sealed class AppSettingsTests : IDisposable
     [Fact]
     public void Save_ThenLoad_RoundTrips()
     {
-        var settings = new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.3);
+        var settings = new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.3, DarkenScreen: false);
 
         settings.Save(FilePath);
 
@@ -54,6 +54,15 @@ public sealed class AppSettingsTests : IDisposable
         File.WriteAllText(FilePath, "{\"Muted\":true,\"Enabled\":false}");
 
         Assert.Equal(new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.0), AppSettings.Load(FilePath));
+    }
+
+    [Fact]
+    public void Load_FileFromBeforeDarkenScreen_DarkensTheScreen()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{\"Muted\":true,\"Enabled\":false,\"Sensitivity\":1.5}");
+
+        Assert.True(AppSettings.Load(FilePath).DarkenScreen);
     }
 
     [Theory]

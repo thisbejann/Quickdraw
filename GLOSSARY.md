@@ -71,7 +71,7 @@ A Windows panel that sits above every app window, so the **Wheel** can't draw ov
 _Avoid_: flyout, popup, Start menu (when any of them is meant)
 
 **Backdrop**:
-The grayed, blurred and dimmed picture of the screen behind the open **Wheel**.
+The grayed, blurred and dimmed picture of the screen behind the open **Wheel**. With **Darken the screen** off, it shows only behind the Wheel and the **Strip**, and the rest of the screen looks as it did.
 _Avoid_: background, blur
 
 **Settings window**:

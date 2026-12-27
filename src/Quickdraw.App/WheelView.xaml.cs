@@ -51,6 +51,7 @@ sealed partial class WheelView : Window
     readonly FrameLog _openFrames = new();
     readonly FrameLog _fadeFrames = new();
     readonly MouseHook _mouseHook;
+    readonly Func<bool> _darkenScreen;
 
     /// <summary>Changed every frame so WPF and the GPU keep presenting while the Wheel is open; idle, the first frames of a fade come a vsync late.</summary>
     readonly Rectangle _keepAlive = new() { Width = 1, Height = 1, Fill = Brushes.Black, Opacity = .01 };
@@ -91,13 +92,17 @@ sealed partial class WheelView : Window
     /// <summary>The mouse wheel turned: true when it turned up, toward the selected App's newer Windows.</summary>
     public event Action<bool>? Scrolled;
 
-    public WheelView()
+    /// <param name="darkenScreen">Whether the dimmed Backdrop covers the whole screen. Read on every open.</param>
+    public WheelView(Func<bool> darkenScreen)
     {
+        _darkenScreen = darkenScreen;
         _mouseHook = new MouseHook(
             up => Dispatcher.BeginInvoke(DispatcherPriority.Send, () => Scrolled?.Invoke(up)),
             (dx, dy) => (_movedX, _movedY) = (_movedX + dx, _movedY + dy));
         _sleepTimer.Tick += (_, _) => Sleep();
         InitializeComponent();
+        _plates.Children.Add(_stripPlate);
+        LayoutUpdated += (_, _) => AlignPlates();
         Wheel.SetValue(TextElement.FontFamilyProperty, TextFont);
         Wheel.SetValue(TextElement.FontWeightProperty, FontWeights.Medium);
 
@@ -250,6 +255,7 @@ sealed partial class WheelView : Window
         _backdrop.Capture(monitor, bounds);
         PlainBackdrop.Source = _backdrop.Plain;
         DimmedBackdrop.Source = _backdrop.Dimmed;
+        DimmedBackdrop.Clip = _darkenScreen() ? null : _plates;
 
         _openSteps = new OpenSteps(dueAt, dispatchedAt, builtAt, Stopwatch.GetTimestamp(), bounds);
         _animate = NativeMethods.AnimationEffectsOn();

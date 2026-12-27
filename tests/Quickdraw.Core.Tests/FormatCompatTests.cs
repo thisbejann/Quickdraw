@@ -19,6 +19,7 @@ public sealed class FormatCompatTests : IDisposable
     {
         ["1.0.0"] = (new AppSettings(Muted: true, Enabled: false), SamplePins),
         ["1.4.0"] = (new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.5), SamplePins),
+        ["1.5.0"] = (new AppSettings(Muted: true, Enabled: false, Sensitivity: 1.5, DarkenScreen: false), SamplePins),
     };
 
     readonly string _dir = Path.Combine(Path.GetTempPath(), "quickdraw-tests-" + Guid.NewGuid().ToString("N"));
