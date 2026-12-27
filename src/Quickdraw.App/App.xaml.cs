@@ -99,7 +99,9 @@ public partial class App : Application
         _settings = AppSettings.Load(_settingsPath);
         var sounds = new SoundBoard(_settings.Muted);
         _activations = ActivationHook.TryInstall(_recent);
-        _wheel = new WheelController(sounds, TakeSnapshot, PinFile.Load(_pinsPath), () => _settings.Sensitivity);
+        _wheel = new WheelController(
+            sounds, TakeSnapshot, PinFile.Load(_pinsPath), () => _settings.Sensitivity,
+            () => _settings.DarkenScreen);
         _wheel.PinsChanged += SavePins;
         _hook = KeyHook.TryInstall(
             _wheel.OnTab, _wheel.OnEscape, _wheel.OnCycleWindow, _wheel.OnStepPage, _wheel.OnAltReleased);
@@ -123,6 +125,9 @@ public partial class App : Application
                 sounds.Muted = muted;
                 SaveSettings(_settings with { Muted = muted });
             }),
+            new SettingToggle(
+                "Darken the screen", "Dims and blurs everything behind the open Wheel.", () => _settings.DarkenScreen,
+                darken => SaveSettings(_settings with { DarkenScreen = darken })),
             new SettingToggle("Start with Windows", "Quickdraw is ready when you sign in.", StartupEntry.IsOn, StartupEntry.Set),
         ];
         _toggles = [.. toggles.Select(WithWindowRefresh)];

@@ -23,6 +23,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <li><b>Settings…</b> opens a window with the switches below and a <b>Sensitivity</b> slider, which sets how far you move the mouse to pick an app. Double-clicking the icon opens it too.</li>
           <li><b>Enabled:</b> turn it off to get Windows’ own Alt+Tab back.</li>
           <li><b>Mute sounds:</b> turns the Wheel’s sounds off.</li>
+          <li><b>Darken the screen:</b> turn it off to keep the screen behind the Wheel as it is.</li>
           <li><b>Start with Windows:</b> starts Quickdraw when you sign in.</li>
           <li><b>Exit:</b> quits Quickdraw.</li>
         </ul>

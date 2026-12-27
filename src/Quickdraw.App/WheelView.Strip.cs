@@ -67,6 +67,7 @@ sealed partial class WheelView
         _cards.Clear();
         _thumbnailsDue = true;
         AddCards(strip, state.SelectedSlot);
+        FitStripPlate();
 
         // In the same pass as the cards, so no thumbnail outlasts its card by a frame.
         ShowThumbnailsWhenOpen(_clock.Elapsed);

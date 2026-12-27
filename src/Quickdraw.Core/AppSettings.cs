@@ -4,8 +4,10 @@ namespace Quickdraw.Core;
 /// <param name="Muted">The Wheel makes no sounds.</param>
 /// <param name="Enabled">Quickdraw takes over Alt+Tab.</param>
 /// <param name="Sensitivity">What each mouse movement is multiplied by before it moves the Wheel's pointer.</param>
+/// <param name="DarkenScreen">The open Wheel darkens the whole screen, not only the part behind itself.</param>
 public sealed record AppSettings(
-    bool Muted = false, bool Enabled = true, double Sensitivity = AppSettings.DefaultSensitivity)
+    bool Muted = false, bool Enabled = true, double Sensitivity = AppSettings.DefaultSensitivity,
+    bool DarkenScreen = true)
 {
     public const double MinSensitivity = 0.5;
     public const double MaxSensitivity = 2.0;
